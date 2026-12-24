@@ -107,7 +107,7 @@ describe('backend helpers', () => {
     try {
       await expect(recommend('need an app', '', [app], mock)).resolves.toMatchObject({match: true, app: {id: 'one'}})
       expect(requestBody?.model).toBe('nvidia/nemotron-3.5-super-vl:free')
-      expect(requestBody?.reasoning).toEqual({effort: 'low'})
+      expect(requestBody?.reasoning).toEqual({enabled: false})
       expect(requestBody?.provider).toEqual({require_parameters: true})
       expect(requestBody?.response_format).toMatchObject({type: 'json_schema', json_schema: {strict: true}})
       expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toEqual({event: 'openrouter_attempt', attempt: 1, httpStatus: 200, requestId: 'request-id', finishReason: 'stop', contentExists: true, failureCategory: null})
@@ -117,14 +117,17 @@ describe('backend helpers', () => {
     process.env.OPENROUTER_API_KEY = 'test'
     process.env.OPENROUTER_MODEL = 'test-model'
     const tokenLimits: number[] = []
+    const reasoningSettings: unknown[] = []
     const mock: typeof fetch = async (_input, init) => {
-      const request = JSON.parse(String(init?.body)) as {max_tokens: number}
+      const request = JSON.parse(String(init?.body)) as {max_tokens: number; reasoning: unknown}
       tokenLimits.push(request.max_tokens)
+      reasoningSettings.push(request.reasoning)
       const content = tokenLimits.length === 1 ? 'not JSON' : '{"match":false,"appId":null,"why":""}'
       return new Response(JSON.stringify({choices: [{message: {content}}]}), {status: 200})
     }
     await expect(recommend('title', '', [app], mock)).resolves.toEqual({match: false, app: null, why: ''})
-    expect(tokenLimits).toEqual([600, 900])
+    expect(tokenLimits).toEqual([1200, 1800])
+    expect(reasoningSettings).toEqual([{enabled: false}, {enabled: false}])
   })
   it.each([
     ['missing content', '', 'missing_content'],

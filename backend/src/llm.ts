@@ -73,7 +73,7 @@ export async function recommend(title: string, body: string, apps: App[], fetche
   const model = process.env.OPENROUTER_MODEL
   if (!key || !model) throw new LlmError(502, 'Recommendation service is not configured')
   for (let attempt = 0; attempt < 2; attempt++) {
-    const maxTokens = attempt === 0 ? 600 : 900
+    const maxTokens = attempt === 0 ? 1200 : 1800
     let response: Response
     try {
       response = await fetcher('https://openrouter.ai/api/v1/chat/completions', {
@@ -83,7 +83,7 @@ export async function recommend(title: string, body: string, apps: App[], fetche
           model,
           temperature: 0,
           max_tokens: maxTokens,
-          reasoning: {effort: 'low'},
+          reasoning: {enabled: false},
           provider: {require_parameters: true},
           response_format: responseFormat,
           messages: [{role: 'user', content: buildPrompt(title, body, apps)}],
