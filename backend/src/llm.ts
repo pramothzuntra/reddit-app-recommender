@@ -55,6 +55,19 @@ const responseFormat = {
   },
 } as const
 
+type FailureCategory = 'network_error' | 'http_error' | 'missing_content' | 'json_parsing' | 'schema_validation' | null
+function logAttempt(attempt: number, httpStatus: number | null, requestId: string | null, finishReason: string | null, contentExists: boolean, failureCategory: FailureCategory): void {
+  console.info(JSON.stringify({
+    event: 'openrouter_attempt',
+    attempt,
+    httpStatus,
+    requestId: requestId?.slice(0, 200) ?? null,
+    finishReason: finishReason?.slice(0, 64) ?? null,
+    contentExists,
+    failureCategory,
+  }))
+}
+
 export async function recommend(title: string, body: string, apps: App[], fetcher: typeof fetch = fetch) {
   const key = process.env.OPENROUTER_API_KEY
   const model = process.env.OPENROUTER_MODEL
@@ -71,29 +84,67 @@ export async function recommend(title: string, body: string, apps: App[], fetche
           temperature: 0,
           max_tokens: maxTokens,
           reasoning: {effort: 'low'},
+          provider: {require_parameters: true},
           response_format: responseFormat,
           messages: [{role: 'user', content: buildPrompt(title, body, apps)}],
         }),
       })
-    } catch { throw new LlmError(502, 'Recommendation service timed out or is unavailable') }
-    if (response.status === 429) throw new LlmError(429, 'Recommendation service is rate limited')
-    if (!response.ok) throw new LlmError(502, 'Recommendation service returned an error')
-    let content = ''
-    try {
-      const payload = await response.json() as {choices?: {message?: {content?: unknown}}[]}
-      content = assistantText(payload.choices?.[0]?.message?.content)
-    } catch { /* malformed upstream response */ }
-    let parsed: ReturnType<typeof modelResultSchema.parse> | undefined
-    const json = firstJsonObject(content)
-    if (json) {
-      try { parsed = modelResultSchema.parse(JSON.parse(json)) } catch { /* retry once */ }
+    } catch {
+      logAttempt(attempt + 1, null, null, null, false, 'network_error')
+      throw new LlmError(502, 'Recommendation service timed out or is unavailable')
     }
-    if (parsed) {
-      if (!parsed.match || !parsed.appId) return {match: false as const, app: null, why: ''}
-      const app = apps.find(item => item.id === parsed?.appId)
+    if (response.status === 429) {
+      logAttempt(attempt + 1, response.status, response.headers.get('x-request-id'), null, false, 'http_error')
+      throw new LlmError(429, 'Recommendation service is rate limited')
+    }
+    if (!response.ok) {
+      logAttempt(attempt + 1, response.status, response.headers.get('x-request-id'), null, false, 'http_error')
+      throw new LlmError(502, 'Recommendation service returned an error')
+    }
+    let payload: unknown
+    try {
+      payload = await response.json()
+    } catch {
+      logAttempt(attempt + 1, response.status, response.headers.get('x-request-id'), null, false, 'json_parsing')
+      continue
+    }
+    const envelope = typeof payload === 'object' && payload !== null ? payload as {
+      id?: unknown
+      choices?: {message?: {content?: unknown}; finish_reason?: unknown}[]
+    } : undefined
+    const choice = Array.isArray(envelope?.choices) ? envelope.choices[0] : undefined
+    const messageContent = assistantText(choice?.message?.content)
+    const requestId = response.headers.get('x-request-id') ?? (typeof envelope?.id === 'string' ? envelope.id : null)
+    const finishReason = typeof choice?.finish_reason === 'string' ? choice.finish_reason : null
+    const contentExists = messageContent.trim().length > 0
+    if (!contentExists) {
+      logAttempt(attempt + 1, response.status, requestId, finishReason, false, 'missing_content')
+      continue
+    }
+    const json = firstJsonObject(messageContent)
+    if (!json) {
+      logAttempt(attempt + 1, response.status, requestId, finishReason, true, 'json_parsing')
+      continue
+    }
+    let value: unknown
+    try { value = JSON.parse(json) }
+    catch {
+      logAttempt(attempt + 1, response.status, requestId, finishReason, true, 'json_parsing')
+      continue
+    }
+    const validation = modelResultSchema.safeParse(value)
+    if (!validation.success) {
+      logAttempt(attempt + 1, response.status, requestId, finishReason, true, 'schema_validation')
+      continue
+    }
+    const parsed = validation.data
+    logAttempt(attempt + 1, response.status, requestId, finishReason, true, null)
+    if (parsed.match && parsed.appId) {
+      const app = apps.find(item => item.id === parsed.appId)
       if (!app) return {match: false as const, app: null, why: ''}
       return {match: true as const, app, why: parsed.why.replace(/[\r\n]+/g, ' ').trim().slice(0, 300)}
     }
+    return {match: false as const, app: null, why: ''}
   }
   throw new LlmError(502, 'Recommendation service did not return the required JSON response')
 }

@@ -99,14 +99,19 @@ describe('backend helpers', () => {
     process.env.OPENROUTER_API_KEY = 'test'
     process.env.OPENROUTER_MODEL = 'nvidia/nemotron-3.5-super-vl:free'
     let requestBody: Record<string, unknown> | undefined
+    const log = vi.spyOn(console, 'info').mockImplementation(() => undefined)
     const mock: typeof fetch = async (_input, init) => {
       requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>
-      return new Response(JSON.stringify({choices: [{message: {content: [{type: 'text', text: '{"match":true,"appId":"one","why":"A fit."}'}]}}]}), {status: 200})
+      return new Response(JSON.stringify({id: 'response-id', choices: [{finish_reason: 'stop', message: {content: [{type: 'text', text: '{"match":true,"appId":"one","why":"A fit."}'}]}}]}), {status: 200, headers: {'x-request-id': 'request-id'}})
     }
-    await expect(recommend('need an app', '', [app], mock)).resolves.toMatchObject({match: true, app: {id: 'one'}})
-    expect(requestBody?.model).toBe('nvidia/nemotron-3.5-super-vl:free')
-    expect(requestBody?.reasoning).toEqual({effort: 'low'})
-    expect(requestBody?.response_format).toMatchObject({type: 'json_schema', json_schema: {strict: true}})
+    try {
+      await expect(recommend('need an app', '', [app], mock)).resolves.toMatchObject({match: true, app: {id: 'one'}})
+      expect(requestBody?.model).toBe('nvidia/nemotron-3.5-super-vl:free')
+      expect(requestBody?.reasoning).toEqual({effort: 'low'})
+      expect(requestBody?.provider).toEqual({require_parameters: true})
+      expect(requestBody?.response_format).toMatchObject({type: 'json_schema', json_schema: {strict: true}})
+      expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toEqual({event: 'openrouter_attempt', attempt: 1, httpStatus: 200, requestId: 'request-id', finishReason: 'stop', contentExists: true, failureCategory: null})
+    } finally { log.mockRestore() }
   })
   it('retries malformed JSON with a larger token budget', async () => {
     process.env.OPENROUTER_API_KEY = 'test'
@@ -120,6 +125,30 @@ describe('backend helpers', () => {
     }
     await expect(recommend('title', '', [app], mock)).resolves.toEqual({match: false, app: null, why: ''})
     expect(tokenLimits).toEqual([600, 900])
+  })
+  it.each([
+    ['missing content', '', 'missing_content'],
+    ['malformed JSON', 'not JSON', 'json_parsing'],
+    ['invalid schema', '{"match":"yes","appId":null,"why":""}', 'schema_validation'],
+  ])('logs safe diagnostics and retries after %s', async (_label, content, failureCategory) => {
+    process.env.OPENROUTER_API_KEY = 'test'
+    process.env.OPENROUTER_MODEL = 'test-model'
+    const log = vi.spyOn(console, 'info').mockImplementation(() => undefined)
+    let calls = 0
+    const mock: typeof fetch = async () => {
+      calls++
+      return new Response(JSON.stringify({id: `body-${calls}`, choices: [{finish_reason: 'length', message: {content}}]}), {status: 200, headers: {'x-request-id': `header-${calls}`}})
+    }
+    try {
+      await expect(recommend('private post title', 'private post body', [app], mock)).rejects.toMatchObject({status: 502, message: 'Recommendation service did not return the required JSON response'})
+      expect(calls).toBe(2)
+      const diagnostics = log.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>)
+      expect(diagnostics).toHaveLength(2)
+      expect(diagnostics.map(item => item.failureCategory)).toEqual([failureCategory, failureCategory])
+      expect(diagnostics[0]).toMatchObject({event: 'openrouter_attempt', attempt: 1, httpStatus: 200, requestId: 'header-1', finishReason: 'length'})
+      expect(diagnostics[0]).not.toHaveProperty('content')
+      expect(JSON.stringify(diagnostics)).not.toContain('private post')
+    } finally { log.mockRestore() }
   })
   it('surfaces 429 without leaking upstream details', async () => {
     process.env.OPENROUTER_API_KEY = 'test'
