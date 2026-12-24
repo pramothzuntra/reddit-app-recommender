@@ -73,6 +73,32 @@ describe('backend helpers', () => {
     const mock = async () => new Response(JSON.stringify({choices: [{message: {content: '{"match":true,"appId":"ghost","why":"ok"}'}}]}), {status: 200})
     await expect(recommend('title', '', [app], mock as typeof fetch)).resolves.toEqual({match: false, app: null, why: ''})
   })
+  it('requests strict JSON schema output with low reasoning effort', async () => {
+    process.env.OPENROUTER_API_KEY = 'test'
+    process.env.OPENROUTER_MODEL = 'nvidia/nemotron-3.5-super-vl:free'
+    let requestBody: Record<string, unknown> | undefined
+    const mock: typeof fetch = async (_input, init) => {
+      requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>
+      return new Response(JSON.stringify({choices: [{message: {content: [{type: 'text', text: '{"match":true,"appId":"one","why":"A fit."}'}]}}]}), {status: 200})
+    }
+    await expect(recommend('need an app', '', [app], mock)).resolves.toMatchObject({match: true, app: {id: 'one'}})
+    expect(requestBody?.model).toBe('nvidia/nemotron-3.5-super-vl:free')
+    expect(requestBody?.reasoning).toEqual({effort: 'low'})
+    expect(requestBody?.response_format).toMatchObject({type: 'json_schema', json_schema: {strict: true}})
+  })
+  it('retries malformed JSON with a larger token budget', async () => {
+    process.env.OPENROUTER_API_KEY = 'test'
+    process.env.OPENROUTER_MODEL = 'test-model'
+    const tokenLimits: number[] = []
+    const mock: typeof fetch = async (_input, init) => {
+      const request = JSON.parse(String(init?.body)) as {max_tokens: number}
+      tokenLimits.push(request.max_tokens)
+      const content = tokenLimits.length === 1 ? 'not JSON' : '{"match":false,"appId":null,"why":""}'
+      return new Response(JSON.stringify({choices: [{message: {content}}]}), {status: 200})
+    }
+    await expect(recommend('title', '', [app], mock)).resolves.toEqual({match: false, app: null, why: ''})
+    expect(tokenLimits).toEqual([600, 900])
+  })
   it('surfaces 429 without leaking upstream details', async () => {
     process.env.OPENROUTER_API_KEY = 'test'
     process.env.OPENROUTER_MODEL = 'test-model'

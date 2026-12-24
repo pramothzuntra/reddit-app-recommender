@@ -27,23 +27,62 @@ export function firstJsonObject(text: string): string | undefined {
   }
   return undefined
 }
+function assistantText(content: unknown): string {
+  if (typeof content === 'string') return content
+  if (!Array.isArray(content)) return ''
+  return content.flatMap(part => {
+    if (typeof part !== 'object' || part === null) return []
+    const item = part as {type?: unknown; text?: unknown}
+    return item.type === 'text' && typeof item.text === 'string' ? [item.text] : []
+  }).join('')
+}
+
+const responseFormat = {
+  type: 'json_schema',
+  json_schema: {
+    name: 'reddit_app_recommendation',
+    strict: true,
+    schema: {
+      type: 'object',
+      properties: {
+        match: {type: 'boolean'},
+        appId: {type: ['string', 'null']},
+        why: {type: 'string'},
+      },
+      required: ['match', 'appId', 'why'],
+      additionalProperties: false,
+    },
+  },
+} as const
+
 export async function recommend(title: string, body: string, apps: App[], fetcher: typeof fetch = fetch) {
   const key = process.env.OPENROUTER_API_KEY
   const model = process.env.OPENROUTER_MODEL
   if (!key || !model) throw new LlmError(502, 'Recommendation service is not configured')
   for (let attempt = 0; attempt < 2; attempt++) {
+    const maxTokens = attempt === 0 ? 600 : 900
     let response: Response
     try {
       response = await fetcher('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST', signal: AbortSignal.timeout(20_000),
         headers: {'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json'},
-        body: JSON.stringify({model, temperature: 0, max_tokens: 300, messages: [{role: 'user', content: buildPrompt(title, body, apps)}]}),
+        body: JSON.stringify({
+          model,
+          temperature: 0,
+          max_tokens: maxTokens,
+          reasoning: {effort: 'low'},
+          response_format: responseFormat,
+          messages: [{role: 'user', content: buildPrompt(title, body, apps)}],
+        }),
       })
     } catch { throw new LlmError(502, 'Recommendation service timed out or is unavailable') }
     if (response.status === 429) throw new LlmError(429, 'Recommendation service is rate limited')
     if (!response.ok) throw new LlmError(502, 'Recommendation service returned an error')
     let content = ''
-    try { content = (await response.json() as {choices?: {message?: {content?: string}}[]}).choices?.[0]?.message?.content ?? '' } catch { /* invalid upstream JSON */ }
+    try {
+      const payload = await response.json() as {choices?: {message?: {content?: unknown}}[]}
+      content = assistantText(payload.choices?.[0]?.message?.content)
+    } catch { /* malformed upstream response */ }
     let parsed: ReturnType<typeof modelResultSchema.parse> | undefined
     const json = firstJsonObject(content)
     if (json) {
@@ -56,5 +95,5 @@ export async function recommend(title: string, body: string, apps: App[], fetche
       return {match: true as const, app, why: parsed.why.replace(/[\r\n]+/g, ' ').trim().slice(0, 300)}
     }
   }
-  throw new LlmError(502, 'Recommendation service returned an invalid response')
+  throw new LlmError(502, 'Recommendation service did not return the required JSON response')
 }

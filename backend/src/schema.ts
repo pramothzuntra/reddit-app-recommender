@@ -26,7 +26,7 @@ export const requestSchema = z.object({
   title: z.string().max(300),
   body: z.string().max(2000),
 }).strict()
-export const modelResultSchema = z.object({match: z.boolean(), appId: z.string().nullable(), why: z.string().max(1000)})
+export const modelResultSchema = z.object({match: z.boolean(), appId: z.string().nullable(), why: z.string().max(1000)}).strict()
 export function isEmptyPost(title: string, body: string): boolean {
   return !title.trim() && !body.trim()
 }
