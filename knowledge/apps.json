@@ -1,14 +1,127 @@
+
 {
   "apps": [
     {
-      "name": "Mungo",
       "id": "mungo",
-      "link": "https://www.mungo.app/"
+      "name": "Mungo",
+      "link": "https://www.mungo.app/",
+      "description": "Mungo is a Flutter-based pet care application that helps pet owners find and book services such as pet boarding, pet sitting, dog walking, grooming and veterinary care. It also provides pet profile management, booking history, provider communication and an AI pet assistant.",
+      "mainFeatures": [
+        "Mobile number and OTP-based login",
+        "Pet onboarding with pet type, breed and profile photo",
+        "Home screen with nearby services, search and category shortcuts",
+        "Mungo Chat AI pet assistant",
+        "Pet boarding search and booking",
+        "Pet sitting search and booking",
+        "Dog walking search and booking",
+        "Pet grooming service selection and booking",
+        "Veterinary doctor search and appointment slot selection",
+        "Booking history, booking details and cancellation",
+        "Service provider chat with photo and video attachments",
+        "Booking ratings and reviews",
+        "Pet profile management, including vaccines and medical conditions",
+        "Saved service addresses and map-based location features",
+        "Pet Wallet, notifications, settings and dark mode"
+      ],
+      "useCases": [
+        "Pet owners looking for boarding services",
+        "Finding pet sitters when owners are away",
+        "Booking dog walking services",
+        "Finding and booking pet grooming services",
+        "Searching for veterinary doctors",
+        "Managing multiple pet profiles",
+        "Tracking and managing pet care bookings",
+        "Communicating with pet service providers",
+        "Getting assistance through the Mungo Chat AI assistant"
+      ],
+      "targetUsers": [
+        "Dog owners",
+        "Cat owners",
+        "Pet parents who need regular care services",
+        "Pet owners looking for temporary pet care",
+        "Pet owners who want to manage bookings and pet information in one app"
+      ],
+      "limitations": [
+        "Veterinary booking is not yet supported by the server.",
+        "Delete account currently displays a request-submitted message but does not send a request.",
+        "Change password displays a success message but does not actually change the password.",
+        "KYC and bank detail save buttons do not work.",
+        "Saved cards and UPI IDs are stored only on the phone.",
+        "Pet vaccine and medical condition information is stored only on the phone.",
+        "Wallet top-up does not complete a payment flow.",
+        "Grooming bookings are created without a payment step, although the request is marked as paid by UPI.",
+        "iOS camera, photo library and location permission descriptions are missing.",
+        "Android location permission is missing from the main manifest.",
+        "The Razorpay key is a live key, so test payments may charge real money.",
+        "Server behaviour was not tested during the source code review."
+      ]
     },
     {
-      "name": "RentIt",
       "id": "rentit",
-      "link": "https://play.google.com/store/apps/details?id=com.zuntra.rentit"
+      "name": "RentIt",
+      "link": "https://play.google.com/store/apps/details?id=com.zuntra.rentit",
+      "description": "RentIt is a Flutter-based property rental application in India. It helps tenants search, filter, shortlist and schedule visits for rental properties. Property owners can post listings, manage enquiries, communicate with potential tenants and purchase visibility plans.",
+      "mainFeatures": [
+        "Mobile number and OTP-based authentication",
+        "Property browsing without login, with sign-in required for protected actions",
+        "Property categories including apartments, houses, PGs, hostels, flatmates and commercial spaces",
+        "Home screen with category shortcuts, text search and recommendations",
+        "Location search using Google Places and device location",
+        "Property filters for rent, BHK, furnishing, tenant preference, availability, parking and amenities",
+        "Premium filters including area, property age, floor and bathrooms",
+        "AI search assistant supporting typed and spoken queries",
+        "AI search assistant language support for English, Tamil, Hindi, Telugu and Kannada",
+        "Property details with photos, videos, amenities, price and location",
+        "Owner calling and chat features",
+        "Property shortlisting and saved items",
+        "My Activity section for saved properties and visits",
+        "Property visit scheduling using available 30-minute time slots",
+        "One-to-one chat between tenants and property owners",
+        "In-app notifications with mark as read, mark all as read and delete",
+        "Property sharing through images and links",
+        "Owner property listing creation with details, location, price, amenities, photos and videos",
+        "Owner dashboard showing active listings, enquiries, views and chats",
+        "Listing management with All, Active, Inactive and Draft categories",
+        "Owner and buyer plans with additional listing and visibility options",
+        "Razorpay payment integration"
+      ],
+      "useCases": [
+        "Searching for rental apartments and houses",
+        "Finding PG and hostel accommodation",
+        "Finding flatmates",
+        "Searching for commercial rental properties",
+        "Filtering properties based on budget, location and amenities",
+        "Using the AI assistant to search for properties and ask property-related questions",
+        "Shortlisting properties for future reference",
+        "Scheduling property visits with owners",
+        "Communicating with property owners through chat or calls",
+        "Posting rental properties as an owner",
+        "Managing property listings and enquiries",
+        "Purchasing plans to improve property listing visibility"
+      ],
+      "targetUsers": [
+        "Tenants searching for rental properties",
+        "Students looking for PG or hostel accommodation",
+        "People searching for flatmates",
+        "Property owners and landlords",
+        "Owners looking to manage rental enquiries and property listings",
+        "People searching for commercial rental spaces"
+      ],
+      "limitations": [
+        "Shared property links do not match the Android app links configured in the application.",
+        "iOS permission descriptions for microphone, speech recognition, location and photo library are missing.",
+        "The rentit:// deep-link scheme is not registered for iOS.",
+        "Google API keys are written directly into the source code.",
+        "Sensitive OTP responses and login tokens are printed in application logs.",
+        "Payment amounts are sent to the server; backend-side price verification needs to be confirmed.",
+        "Premium contact restrictions are not evident on property detail pages; backend access control needs verification.",
+        "Login tokens are stored using shared_preferences instead of secure storage.",
+        "Several screen files are very large, making maintenance more difficult.",
+        "Backend URL, Razorpay key and similar logic are duplicated across files.",
+        "Some files and packages appear to be unused.",
+        "No tests were found during the source code review.",
+        "The backend was not reviewed and the application was not run during the review."
+      ]
     }
   ]
 }

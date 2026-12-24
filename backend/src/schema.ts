@@ -4,6 +4,12 @@ export const appSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   link: z.string().url(),
+  description: z.string().min(1).optional(),
+  mainFeatures: z.array(z.string().min(1)).optional(),
+  useCases: z.array(z.string().min(1)).optional(),
+  targetUsers: z.array(z.string().min(1)).optional(),
+  limitations: z.array(z.string().min(1)).optional(),
+  // Keep support for the earlier catalog shape while retaining the teammate's fields above.
   summary: z.string().min(1).optional(),
   features: z.array(z.string().min(1)).optional(),
   not_for: z.array(z.string()).optional().default([]),

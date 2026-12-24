@@ -26,6 +26,25 @@ describe('backend helpers', () => {
     expect(result.apps[0]).toMatchObject({id: 'mungo', name: 'Mungo'})
     expect(result.apps[0]?.features).toBeUndefined()
   })
+  it('preserves all teammate descriptive fields and includes them in the recommendation prompt', async () => {
+    const source = JSON.parse(await readFile(resolve(process.cwd(), '../knowledge/apps.json'), 'utf8')) as unknown
+    const parsed = knowledgeAppsSchema.parse(source)
+    const rentIt = parsed.apps.find(item => item.id === 'rentit')
+    expect(rentIt).toBeDefined()
+    expect(rentIt).toMatchObject({
+      description: expect.any(String),
+      mainFeatures: expect.arrayContaining([expect.any(String)]),
+      useCases: expect.arrayContaining([expect.any(String)]),
+      targetUsers: expect.arrayContaining([expect.any(String)]),
+      limitations: expect.arrayContaining([expect.any(String)]),
+    })
+    const prompt = buildPrompt('Looking for a rental app', 'Need help managing rental properties.', parsed.apps)
+    for (const field of ['description', 'mainFeatures', 'useCases', 'targetUsers', 'limitations']) {
+      expect(prompt).toContain(field)
+    }
+    expect(prompt).toContain('manage rental enquiries and property listings')
+    expect(prompt).toContain('do not by themselves mean the app is unsuitable')
+  })
   it('validates the teammate categorized-post format', () => {
     const posts = Array.from({length: 20}, (_, index) => ({id: `test-${index + 1}`, text: 'Need an app', category: 'match'}))
     expect(knowledgePostsSchema.parse({posts} ).posts).toHaveLength(20)
@@ -33,7 +52,10 @@ describe('backend helpers', () => {
   it('validates both unmodified teammate knowledge files', async () => {
     const apps = JSON.parse(await readFile(resolve(process.cwd(), '../knowledge/apps.json'), 'utf8')) as unknown
     const posts = JSON.parse(await readFile(resolve(process.cwd(), '../knowledge/test-posts.json'), 'utf8')) as unknown
-    expect(knowledgeAppsSchema.parse(apps).apps).toHaveLength(2)
+    const parsedApps = knowledgeAppsSchema.parse(apps).apps
+    expect(parsedApps).toHaveLength(2)
+    expect(parsedApps[0]?.description).toBeTruthy()
+    expect(parsedApps[0]?.mainFeatures?.length).toBeGreaterThan(0)
     expect(knowledgePostsSchema.parse(posts).posts).toHaveLength(20)
   })
   it('loads synchronized real catalog data without sample fallback', async () => {
