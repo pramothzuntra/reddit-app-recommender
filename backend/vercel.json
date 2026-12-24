@@ -4,5 +4,6 @@
     "api/recommend.ts": {
       "includeFiles": "data/apps.json"
     }
-  }
+  },
+  "outputDirectory": "."
 }
