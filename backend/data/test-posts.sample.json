@@ -1,0 +1,8 @@
+[
+  {"postId":"sample-1","title":"Need help planning my vegetable garden","body":"Looking for a way to plan beds and planting dates.","expectedMatch":true,"expectedAppId":"sample-garden"},
+  {"postId":"sample-2","title":"How do I keep track of my garden?","body":"I need to record planting dates and harvests.","expectedMatch":true,"expectedAppId":"sample-garden"},
+  {"postId":"sample-3","title":"App for focused study sessions","body":"I'd like a study timer with planned breaks.","expectedMatch":true,"expectedAppId":"sample-study"},
+  {"postId":"sample-4","title":"What is your favorite movie?","body":"Looking for sci-fi recommendations.","expectedMatch":false},
+  {"postId":"sample-5","title":"How do I repair a bicycle chain?","body":"My chain keeps slipping.","expectedMatch":false},
+  {"postId":"sample-6","title":"Share a dinner recipe","body":"What should I cook tonight?", "expectedMatch":false}
+]

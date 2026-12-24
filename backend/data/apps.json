@@ -1,0 +1,14 @@
+{
+  "apps": [
+    {
+      "name": "Mungo",
+      "id": "mungo",
+      "link": "https://www.mungo.app/"
+    },
+    {
+      "name": "RentIt",
+      "id": "rentit",
+      "link": "https://play.google.com/store/apps/details?id=com.zuntra.rentit"
+    }
+  ]
+}

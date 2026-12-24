@@ -1,0 +1,104 @@
+{
+  "posts": [
+    {
+      "id": "test-01",
+      "text": "Looking for an app to book dog boarding services near me.",
+      "category": "match"
+    },
+    {
+      "id": "test-02",
+      "text": "Is there an app where I can find a pet sitter and select dates?",
+      "category": "match"
+    },
+    {
+      "id": "test-03",
+      "text": "Need an app to book dog walking services with time slots.",
+      "category": "match"
+    },
+    {
+      "id": "test-04",
+      "text": "Any app for booking pet grooming appointments?",
+      "category": "match"
+    },
+    {
+      "id": "test-05",
+      "text": "Looking for an app to find pet care services and compare options.",
+      "category": "match"
+    },
+    {
+      "id": "test-06",
+      "text": "Is there an app to manage my pets' profiles and vaccination details?",
+      "category": "match"
+    },
+    {
+      "id": "test-07",
+      "text": "I need an app to search for rental apartments and view property details.",
+      "category": "match"
+    },
+    {
+      "id": "test-08",
+      "text": "Looking for an app to post my apartment for rent with photos and pricing.",
+      "category": "match"
+    },
+    {
+      "id": "test-09",
+      "text": "Is there an app where property owners can manage listings and enquiries?",
+      "category": "match"
+    },
+    {
+      "id": "test-10",
+      "text": "Need an app to save properties and contact property owners.",
+      "category": "match"
+    },
+    {
+      "id": "test-11",
+      "text": "What is the best recipe for homemade pizza?",
+      "category": "off_topic"
+    },
+    {
+      "id": "test-12",
+      "text": "Can someone suggest good movies to watch this weekend?",
+      "category": "off_topic"
+    },
+    {
+      "id": "test-13",
+      "text": "How do I learn Python programming?",
+      "category": "off_topic"
+    },
+    {
+      "id": "test-14",
+      "text": "Which phone has the best camera?",
+      "category": "off_topic"
+    },
+    {
+      "id": "test-15",
+      "text": "I want to adopt a dog. What should I consider before adopting?",
+      "category": "near_miss"
+    },
+    {
+      "id": "test-16",
+      "text": "What are some tips for training a puppy at home?",
+      "category": "near_miss"
+    },
+    {
+      "id": "test-17",
+      "text": "How can I decorate my new rental apartment?",
+      "category": "near_miss"
+    },
+    {
+      "id": "test-18",
+      "text": "My dog is not eating properly. What should I do?",
+      "category": "not_request"
+    },
+    {
+      "id": "test-19",
+      "text": "I recently rented an apartment and moved in yesterday.",
+      "category": "not_request"
+    },
+    {
+      "id": "test-20",
+      "text": "I already booked a pet grooming appointment for tomorrow.",
+      "category": "not_request"
+    }
+  ]
+}
