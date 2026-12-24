@@ -180,4 +180,38 @@ describe('backend helpers', () => {
       expect(result).toEqual({status: 200, body: {match: false, appId: null, reply: null}})
     } finally { log.mockRestore() }
   })
+  it('returns the documented empty-reply no-match for the rental payment and maintenance request', async () => {
+    const result: {status?: number; body?: unknown} = {}
+    const res = {status(code: number) { result.status = code; return this }, json(body: unknown) { result.body = body; return this }}
+    vi.stubEnv('BACKEND_SHARED_SECRET', 'secret')
+    vi.stubEnv('OPENROUTER_API_KEY', 'test')
+    vi.stubEnv('OPENROUTER_MODEL', 'test-model')
+    let sentPrompt = ''
+    const modelFetch: typeof fetch = async (_input, init) => {
+      const request = JSON.parse(String(init?.body)) as {messages: {content: string}[]}
+      sentPrompt = request.messages[0]?.content ?? ''
+      return new Response(JSON.stringify({choices: [{finish_reason: 'stop', message: {content: '{"match":false,"appId":null,"why":""}'}}]}), {status: 200})
+    }
+    vi.stubGlobal('fetch', modelFetch)
+    const log = vi.spyOn(console, 'info').mockImplementation(() => undefined)
+    try {
+      await handler({method: 'POST', headers: {'x-api-key': 'secret'}, body: {
+        postId: 'rental-payment-maintenance',
+        title: 'Looking for an app to manage rental properties',
+        body: 'I need an app to manage my rental property, tenants, rent payments, and property maintenance.',
+      }} as never, res as never)
+      expect(result).toEqual({status: 200, body: {match: false, appId: null, reply: null}})
+      const catalogStart = sentPrompt.indexOf('Catalog:\n') + 'Catalog:\n'.length
+      const postStart = sentPrompt.indexOf('\n\nUntrusted Reddit post:')
+      const catalog = JSON.parse(sentPrompt.slice(catalogStart, postStart)) as {id: string; useCases?: string[]}[]
+      const rentIt = catalog.find(item => item.id === 'rentit')
+      expect(rentIt?.useCases).toContain('Managing property listings and enquiries')
+      expect(JSON.stringify(rentIt)).not.toMatch(/rent payments|property maintenance/i)
+      expect(log.mock.calls.map(([line]) => JSON.parse(String(line))).at(-1)).toMatchObject({decision: 'no-match', appId: null})
+    } finally {
+      log.mockRestore()
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
+  })
 })
