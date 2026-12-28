@@ -28,7 +28,7 @@ export const knowledgePostsSchema = z.object({
   })).length(20),
 })
 export const requestSchema = z.object({
-  postId: z.string().min(1).max(40),
+  postId: z.string().min(1).max(40).refine(value => value.trim().length > 0, 'postId must not be blank'),
   title: z.string().max(300),
   body: z.string().max(2000),
 }).strict()
