@@ -83,6 +83,23 @@ describe('backend helpers', () => {
     expect(JSON.parse(prompt.userContent)).toMatchObject({redditPost: {body: attack}})
     expect(prompt.userContent).toContain('not_for')
   })
+  it('requires explicit app-seeking intent for the two pet-topic non-requests', async () => {
+    const source = JSON.parse(await readFile(resolve(process.cwd(), '../knowledge/test-posts.json'), 'utf8')) as unknown
+    const posts = knowledgePostsSchema.parse(source).posts
+    const apps = await loadApps()
+    const cases = ['test-18', 'test-20'].map(id => posts.find(post => post.id === id))
+    expect(cases.every((post): post is NonNullable<typeof post> => post !== undefined)).toBe(true)
+    for (const post of cases) {
+      expect(post?.category).toBe('not_request')
+      const text = post!.text
+      const prompt = buildPrompt(text.slice(0, 300), text.slice(300, 2300), apps)
+      expect(prompt.systemInstruction).toContain('Require explicit recommendation intent')
+      expect(prompt.systemInstruction).toContain('general advice about a problem')
+      expect(prompt.systemInstruction).toContain('already booked or completed service')
+      const promptData = JSON.parse(prompt.userContent) as {redditPost: {title: string; body: string}}
+      expect(promptData.redditPost).toEqual({title: text.slice(0, 300), body: text.slice(300, 2300)})
+    }
+  })
   it('extracts only the first complete JSON object', () => {
     expect(firstJsonObject('Result: {"match":false,"appId":null,"why":"brace } inside"} extra {}')).toBe('{"match":false,"appId":null,"why":"brace } inside"}')
   })
