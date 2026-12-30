@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import type {AddressInfo, Server} from 'node:net'
 import {after, before, beforeEach, test} from 'node:test'
-import {type Context, redis, runWithContext} from '@devvit/web/server'
+import {type Context, reddit, redis, runWithContext} from '@devvit/web/server'
 import {
   Endpoint,
   type ErrorRsp,
@@ -83,6 +83,26 @@ test('wrong method', async () => {
   })
 })
 
+test('app install does not create a custom post', async () => {
+  const originalSubmitCustomPost = reddit.submitCustomPost
+  let submitted = false
+  reddit.submitCustomPost = async () => {
+    submitted = true
+    throw new Error('unexpected custom post submission')
+  }
+
+  try {
+    const rsp = await fetch(`${serverURL}/${Endpoint.OnAppInstall}`, {
+      method: 'POST',
+    })
+    assert.equal(rsp.status, 200)
+    assert.deepEqual(await rsp.json(), {})
+    assert.equal(submitted, false)
+  } finally {
+    reddit.submitCustomPost = originalSubmitCustomPost
+  }
+})
+
 test('404', async () => {
   const rsp = await fetch(serverURL)
   assert.equal(rsp.status, 404)
@@ -90,4 +110,23 @@ test('404', async () => {
     error: 'not found',
     status: 404,
   })
+})
+
+test('rejects malformed post-create events without exposing error details', async () => {
+  const originalError = console.error
+  console.error = () => undefined
+  try {
+    const rsp = await fetch(`${serverURL}/${Endpoint.OnPostCreate}`, {
+      body: JSON.stringify({type: 'PostCreate', post: {id: 't3_example'}}),
+      headers: {'Content-Type': 'application/json'},
+      method: 'POST',
+    })
+    assert.equal(rsp.status, 500)
+    assert.deepEqual<ErrorRsp>(await rsp.json(), {
+      error: 'server error',
+      status: 500,
+    })
+  } finally {
+    console.error = originalError
+  }
 })

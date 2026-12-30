@@ -1,6 +1,6 @@
 import {once} from 'node:events'
 import type {IncomingMessage, ServerResponse} from 'node:http'
-import {context, reddit} from '@devvit/web/server'
+import {context, reddit, redis, settings} from '@devvit/web/server'
 import type {
   PartialJsonValue,
   TriggerResponse,
@@ -15,6 +15,7 @@ import {
   type IncCounterRsp,
 } from '../shared/api.ts'
 import {dbGetCounter, dbIncCounter} from './db.ts'
+import {RecommendationError, recommendForPost} from './recommendation.ts'
 
 type AnyRsp =
   | GetCounterRsp
@@ -30,9 +31,10 @@ export async function onReq(
   try {
     await route(reqMsg, rspMsg)
   } catch (err) {
-    const msg = `server error; ${err instanceof Error ? err.stack : err}`
-    console.error(msg)
-    writeJson<ErrorRsp>(500, {error: msg, status: 500}, rspMsg)
+    const category =
+      err instanceof RecommendationError ? err.category : 'internal_error'
+    console.error(JSON.stringify({event: 'devvit_request_failure', category}))
+    writeJson<ErrorRsp>(500, {error: 'server error', status: 500}, rspMsg)
   }
 }
 
@@ -59,6 +61,9 @@ async function route(
         break
       case Endpoint.OnAppInstall:
         rsp = await routeAppInstall()
+        break
+      case Endpoint.OnPostCreate:
+        rsp = await routePostCreate(reqMsg)
         break
       default:
         endpoint satisfies never
@@ -92,8 +97,65 @@ async function routeMenuNewPost(): Promise<UiResponse> {
 }
 
 async function routeAppInstall(): Promise<TriggerResponse> {
-  await reddit.submitCustomPost({title: context.appSlug})
   return {}
+}
+
+async function routePostCreate(
+  reqMsg: IncomingMessage,
+): Promise<TriggerResponse> {
+  const event = await readJson<unknown>(reqMsg)
+  if (!isRecord(event) || event.type !== 'PostCreate') {
+    throw new RecommendationError('invalid_event')
+  }
+  const post = event.post
+  if (post === undefined || post === null) {
+    console.info(
+      JSON.stringify({
+        event: 'recommendation_trigger',
+        outcome: 'missing_post',
+      }),
+    )
+    return {}
+  }
+  if (
+    !isRecord(post) ||
+    typeof post.id !== 'string' ||
+    typeof post.title !== 'string' ||
+    typeof post.selftext !== 'string'
+  ) {
+    throw new RecommendationError('invalid_event')
+  }
+
+  const outcome = await recommendForPost(
+    {
+      id: post.id,
+      title: post.title,
+      body: post.selftext,
+    },
+    {
+      isEnabled: async () =>
+        (await settings.get<boolean>('recommendationsEnabled')) === true,
+      getSecret: () => settings.get<string>('backendSharedSecret'),
+      claim: async (postId, expiresAt) =>
+        (await redis.set(`recommendation:post:${postId}`, 'processing', {
+          nx: true,
+          expiration: expiresAt,
+        })) === 'OK',
+      release: async postId => {
+        await redis.del(`recommendation:post:${postId}`)
+      },
+      fetch,
+      reply: async (postId, text) => {
+        await reddit.submitComment({id: postId, text, runAs: 'APP'})
+      },
+    },
+  )
+  console.info(JSON.stringify({event: 'recommendation_trigger', outcome}))
+  return {}
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 async function readJson<T>(reqMsg: IncomingMessage): Promise<T> {

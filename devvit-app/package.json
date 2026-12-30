@@ -20,13 +20,14 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@devvit/web": "0.15.8",
+    "@devvit/web": "0.15.9",
     "@types/node": "24.19.4",
-    "devvit": "0.15.8",
+    "devvit": "0.15.9",
     "esbuild": "0.28.2",
-    "typescript": "7.0.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
     "node": ">=24.0.0"
-  }
+  },
+  "dependencies": {}
 }
