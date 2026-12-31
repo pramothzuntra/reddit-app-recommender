@@ -47,6 +47,17 @@
       }
     }
   },
+  "menu": {
+    "items": [
+      {
+        "label": "Verify backend authentication",
+        "description": "Temporary check that this installation can authenticate to its recommendation backend.",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/verify-backend-secret"
+      }
+    ]
+  },
   "triggers": {
     "onAppInstall": "/internal/on/app/install",
     "onPostCreate": "/internal/on/post/create",

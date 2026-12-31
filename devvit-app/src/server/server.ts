@@ -1,13 +1,19 @@
 import {once} from 'node:events'
 import type {IncomingMessage, ServerResponse} from 'node:http'
-import {reddit, redis, settings} from '@devvit/web/server'
-import type {PartialJsonValue, TriggerResponse} from '@devvit/web/shared'
+import {context, reddit, redis, settings} from '@devvit/web/server'
+import type {
+  PartialJsonValue,
+  TriggerResponse,
+  UiResponse,
+} from '@devvit/web/shared'
 import {Endpoint, EndpointMethod, type ErrorRsp} from '../shared/api.ts'
+import {runModeratorOnlyAction} from './moderator-auth.ts'
 import {RecommendationError, recommendForPost} from './recommendation.ts'
 import {reserveDailyReplySlot} from './reply-cap.ts'
+import {verifyBackendSharedSecret} from './secret-diagnostic.ts'
 import {recommendationsAreEnabled, useConfiguredBotName} from './settings.ts'
 
-type AnyRsp = TriggerResponse | ErrorRsp
+type AnyRsp = TriggerResponse | ErrorRsp | UiResponse
 
 export async function onReq(
   reqMsg: IncomingMessage,
@@ -44,6 +50,9 @@ async function route(
       case Endpoint.OnPostDelete:
         rsp = await routePostDelete(reqMsg)
         break
+      case Endpoint.VerifyBackendSecret:
+        rsp = await routeSecretDiagnostic()
+        break
       default:
         endpoint satisfies never
         rsp = {error: 'not found', status: 404}
@@ -56,6 +65,27 @@ async function route(
 
 async function routeAppInstall(): Promise<TriggerResponse> {
   return {}
+}
+
+async function routeSecretDiagnostic(): Promise<UiResponse | ErrorRsp> {
+  const result = await runModeratorOnlyAction(
+    {userId: context.userId, subredditName: context.subredditName},
+    async (userId, subredditName) => {
+      if (!userId.startsWith('t2_')) return false
+      const user = await reddit.getUserById(userId as `t2_${string}`)
+      const permissions =
+        await user?.getModPermissionsForSubreddit(subredditName)
+      return Boolean(permissions?.length)
+    },
+    () =>
+      verifyBackendSharedSecret({
+        getSecret: () => settings.get<string>('backendSharedSecret'),
+        fetch,
+      }),
+  )
+
+  if (!result.authorized) return {error: 'forbidden', status: 403}
+  return {showToast: result.value}
 }
 
 async function routePostDelete(
