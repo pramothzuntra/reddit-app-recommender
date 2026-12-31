@@ -1,0 +1,143 @@
+
+{
+  "apps": [
+    {
+      "id": "mungo",
+      "name": "Mungo",
+      "link": "https://www.mungo.app/",
+      "keywords": [
+  "pet boarding",
+  "dog boarding",
+  "cat boarding",
+  "pet sitting",
+  "pet sitter",
+  "dog walking",
+  "dog walker",
+  "pet grooming",
+  "pet care services",
+  "someone to look after my pet"
+],
+"exclusions": [
+  "veterinary emergency",
+  "emergency vet",
+  "pet adoption",
+  "animal rescue",
+  "buy dog food",
+  "pet food delivery",
+  "pet supplies shopping"
+],
+      "description": "Mungo is a pet care application that helps pet owners find and book services such as pet boarding, pet sitting, dog walking and grooming. It also provides pet profile management, booking history, provider communication and an AI pet assistant.",
+     "mainFeatures": [
+  "Pet boarding search and booking",
+  "Pet sitting search and booking",
+  "Dog walking search and booking",
+  "Pet grooming service selection and booking",
+  "Home screen with nearby services, search and category shortcuts",
+  "Booking history, booking details and cancellation",
+  "Service provider chat with photo and video attachments",
+  "Booking ratings and reviews",
+  "Mungo Chat AI pet assistant",
+  "Pet profile management, including vaccines and medical conditions",
+  "Pet onboarding with pet type, breed and profile photo",
+  "Saved service addresses and map-based location features",
+  "Mobile number and OTP-based login",
+  "Notifications, settings and dark mode"
+],
+      "useCases": [
+        "Pet owners looking for boarding services",
+        "Finding pet sitters when owners are away",
+        "Booking dog walking services",
+        "Finding and booking pet grooming services",
+        "Managing multiple pet profiles",
+        "Tracking and managing pet care bookings",
+        "Communicating with pet service providers",
+        "Getting assistance through the Mungo Chat AI assistant"
+      ],
+      "targetUsers": [
+        "Dog owners",
+        "Cat owners",
+        "Pet parents who need regular care services",
+        "Pet owners looking for temporary pet care",
+        "Pet owners who want to manage bookings and pet information in one app"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "rentit",
+      "name": "RentIt",
+      "link": "https://play.google.com/store/apps/details?id=com.zuntra.rentit",
+      "keywords": [
+  "house for rent",
+  "apartment for rent",
+  "flat for rent",
+  "rental property",
+  "room for rent",
+  "PG accommodation",
+  "paying guest",
+  "hostel accommodation",
+  "flatmates",
+  "commercial space for rent",
+  "list my property for rent"
+],
+"exclusions": [
+  "property for sale",
+  "house to buy",
+  "buying an apartment",
+  "real estate investment",
+  "home loan",
+  "mortgage",
+  "sell my property"
+],
+      "description": "RentIt is a Flutter-based property rental application in India. It helps tenants search, filter, shortlist and schedule visits for rental properties. Property owners can post listings, manage enquiries, communicate with potential tenants and purchase visibility plans.",
+      "mainFeatures": [
+  "Property categories including apartments, houses, PGs, hostels, flatmates and commercial spaces",
+  "Home screen with category shortcuts, text search and recommendations",
+  "Location search using Google Places and device location",
+  "Property filters for rent, BHK, furnishing, tenant preference, availability, parking and amenities",
+  "Property details with photos, videos, amenities, price and location",
+  "Property visit scheduling using available 30-minute time slots",
+  "Property shortlisting and saved items",
+  "My Activity section for saved properties and visits",
+  "AI search assistant supporting typed and spoken queries",
+  "AI search assistant language support for English, Tamil, Hindi, Telugu and Kannada",
+  "Premium filters including area, property age, floor and bathrooms",
+  "Owner calling and chat features",
+  "One-to-one chat between tenants and property owners",
+  "Property sharing through images and links",
+  "Mobile number and OTP-based authentication",
+  "Property browsing without login, with sign-in required for protected actions",
+  "In-app notifications with mark as read, mark all as read and delete",
+  "Owner property listing creation with details, location, price, amenities, photos and videos",
+  "Owner dashboard showing active listings, enquiries, views and chats",
+  "Listing management with All, Active, Inactive and Draft categories",
+  "Owner and buyer plans with additional listing and visibility options",
+  "Razorpay payment integration"
+],
+      "useCases": [
+        "Searching for rental apartments and houses",
+        "Finding PG and hostel accommodation",
+        "Finding flatmates",
+        "Searching for commercial rental properties",
+        "Filtering properties based on budget, location and amenities",
+        "Using the AI assistant to search for properties and ask property-related questions",
+        "Shortlisting properties for future reference",
+        "Scheduling property visits with owners",
+        "Communicating with property owners through chat or calls",
+        "Posting rental properties as an owner",
+        "Managing property listings and enquiries",
+        "Purchasing plans to improve property listing visibility"
+      ],
+      "targetUsers": [
+        "Tenants searching for rental properties",
+        "Students looking for PG or hostel accommodation",
+        "People searching for flatmates",
+        "Property owners and landlords",
+        "Owners looking to manage rental enquiries and property listings",
+        "People searching for commercial rental spaces"
+      ],
+      "limitations": [
+  "RentIt provides in-app notifications but does not send push notifications."
+]
+    }
+  ]
+}

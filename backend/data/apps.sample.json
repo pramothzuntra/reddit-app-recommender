@@ -1,0 +1,4 @@
+[
+  {"id":"sample-garden","name":"Sample Garden Planner","summary":"A fictional sample app for organizing a home garden.","features":["Plan garden beds","Track planting dates","Keep a seed list","Record harvests","View seasonal tasks"],"link":"https://example.com/garden","not_for":["Real app recommendations"]},
+  {"id":"sample-study","name":"Sample Study Timer","summary":"A fictional sample app for planning focused study sessions.","features":["Set focus sessions","Schedule breaks","Track study goals","Review session history"],"link":"https://example.com/study","not_for":["Real app recommendations"]}
+]

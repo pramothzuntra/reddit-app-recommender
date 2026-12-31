@@ -1,0 +1,25 @@
+{
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "build:scripts": "tsc -p tsconfig.scripts.json",
+    "test": "vitest run",
+    "sync-knowledge": "npm run build:scripts && node dist/scripts/sync-knowledge.js",
+    "eval": "npm run build:scripts && node dist/scripts/eval.js",
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.9",
+    "@vercel/node": "^43.0.0",
+    "typescript": "^7.1.2",
+    "vercel": "latest",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.27.0": true,
+    "esbuild@0.28.2": true
+  }
+}

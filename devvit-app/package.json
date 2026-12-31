@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "npm run build:client -- --metafile=dist/client.meta.json --minify && npm run build:server -- --metafile=dist/server.meta.json --minify",
-    "build:client": "esbuild --bundle --log-level=warning --sourcemap=linked --target=es2023 --format=esm --outdir=public --platform=browser src/client/splash.ts src/client/game.ts",
+    "build:client": "esbuild --bundle --log-level=warning --sourcemap=linked --target=es2023 --format=esm --outdir=public --platform=browser src/client/splash.ts",
     "build:server": "esbuild --bundle --log-level=warning --sourcemap=linked --target=es2023 --format=cjs --outdir=dist/server --platform=node src/server/index.ts",
     "clean": "rm -rf dist/ public/*.js*",
     "format": "npm run lint -- --fix",
@@ -20,13 +20,14 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@devvit/web": "0.15.8",
+    "@devvit/web": "0.15.9",
     "@types/node": "24.19.4",
-    "devvit": "0.15.8",
+    "devvit": "0.15.9",
     "esbuild": "0.28.2",
-    "typescript": "7.0.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
     "node": ">=24.0.0"
-  }
+  },
+  "dependencies": {}
 }

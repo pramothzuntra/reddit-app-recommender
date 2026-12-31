@@ -5,25 +5,40 @@
     "entrypoints": {
       "default": {
         "entry": "splash.html"
-      },
-      "game": {
-        "entry": "game.html"
       }
     }
   },
   "server": {},
-  "menu": {
-    "items": [
-      {
-        "label": "[base-app-recommender] New Post",
-        "description": "Create a new base-app-recommender post.",
-        "location": "subreddit",
-        "endpoint": "/internal/on/menu/new-post"
+  "permissions": {
+    "redis": true,
+    "reddit": true,
+    "http": {
+      "enable": true,
+      "domains": ["reddit-app-recommender-backend.vercel.app"]
+    }
+  },
+  "settings": {
+    "global": {
+      "backendSharedSecret": {
+        "type": "string",
+        "label": "Backend shared secret",
+        "helpText": "Production BACKEND_SHARED_SECRET for the recommendation backend. Set with the Devvit CLI; never place the value in this file.",
+        "isSecret": true
       }
-    ]
+    },
+    "subreddit": {
+      "recommendationsEnabled": {
+        "type": "boolean",
+        "label": "Enable automatic recommendations",
+        "helpText": "Off by default. Enable only after the backend domain and app are approved and moderators authorize automated replies.",
+        "defaultValue": false
+      }
+    }
   },
   "triggers": {
-    "onAppInstall": "/internal/on/app/install"
+    "onAppInstall": "/internal/on/app/install",
+    "onPostCreate": "/internal/on/post/create",
+    "onPostDelete": "/internal/on/post/delete"
   },
   "scripts": {
     "dev": "npm run watch"

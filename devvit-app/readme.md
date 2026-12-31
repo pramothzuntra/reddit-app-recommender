@@ -1,28 +1,35 @@
-## Devvit Bare Template
+# Base App Recommender - Devvit integration
 
-A practical [Devvit](https://developers.reddit.com/) app template with few dependencies. A little simpler at the expense of a little code.
+This Devvit Web app listens for Reddit's `onPostCreate` event and forwards post
+title/body to the recommendation backend. It waits for Reddit's platform safety
+verification before considering a post. It creates a comment only when the
+backend returns a validated match. The `onPostDelete` handler removes that
+post's Redis idempotency key. Automatic recommendations are disabled by default
+by the `recommendationsEnabled` subreddit setting.
 
-## Getting Started
+The default post view is informational. The starter game, counter API, and
+custom-post menu action have been removed.
 
-> Make sure you have Node 22 downloaded on your machine before running!
+## Configuration
 
-1. Run `npm create devvit@latest --template=bare`
-2. Go through the installation wizard. You will need to create a Reddit account and connect it to Reddit Developers.
+The backend shared secret is an app-scoped Devvit secret named
+`backendSharedSecret`; it is never included in the client bundle or source.
+Build with `npm test`; after an authorized app installation exists, set the
+secret through the Devvit CLI (`npx devvit settings set backendSharedSecret`).
+Enter the existing backend secret only at the CLI prompt. Do not commit it or
+put it in `devvit.json`. Keep the subreddit `recommendationsEnabled` setting
+off until app/domain approvals and moderator authorization are confirmed.
 
-## Commands
+`devvit.json` requests HTTP access to the exact production backend hostname.
+Reddit must approve this domain request before the Devvit app can make the
+production call. The backend host and route are fixed in server code.
 
-- `npm run playtest [r/sub]`: watches changes, builds, uploads, and installs on Reddit. Accepts an optional subreddit.
-- `npm run build`: builds client and server, including esbuild metafiles.
-- `npm run clean`: removes build outputs.
-- `npm run test`: runs all tests.
-- `npm run format`: fixes lints and formatting.
-- `npm run lint`: checks lints and formatting.
-- `npm run publish`: cleans, builds, uploads, and files a new app review request.
+## Verification and safety
 
-## Features
-
-- A plain Node.js server with front and backend typing.
-- Tests using the builtin Node.js test runner.
-- Promise misuse linter.
-- Formatter and bundler.
-- TypeScript project skeleton split by environment (frontend, backend, test, etc).
+- `npm test` checks types, lint, unit tests, and both bundles.
+- `npm run test:unit` includes mocked request, response, failure, and duplicate
+  delivery and post-deletion cleanup tests. It does not contact Reddit or
+  production.
+- `npm run playtest` and `npm run publish` are intentionally not part of local
+  verification; do not run them without authorization to install/test or publish
+  the trigger that can post public comments.

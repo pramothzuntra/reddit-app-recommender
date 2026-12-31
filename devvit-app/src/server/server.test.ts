@@ -2,40 +2,22 @@ import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import type {AddressInfo, Server} from 'node:net'
 import {after, before, beforeEach, test} from 'node:test'
-import {type Context, redis, runWithContext} from '@devvit/web/server'
-import {
-  Endpoint,
-  type ErrorRsp,
-  type GetCounterRsp,
-  type IncCounterReq,
-  type IncCounterRsp,
-} from '../shared/api.ts'
+import {reddit, redis} from '@devvit/web/server'
+import {Endpoint, type ErrorRsp} from '../shared/api.ts'
 import {onReq} from './server.ts'
 
 let server: Server
 let serverURL: string
-const redisValues = new Map<string, number>()
-const redisGet = redis.get.bind(redis)
-const redisIncrBy = redis.incrBy.bind(redis)
+const redisValues = new Set<string>()
+const redisDel = redis.del.bind(redis)
 
 before(async () => {
-  redis.get = async key => `${redisValues.get(key) ?? 0}`
-  redis.incrBy = async (key, amount) => {
-    const value = (redisValues.get(key) ?? 0) + amount
-    redisValues.set(key, value)
-    return value
+  redis.del = async key => {
+    redisValues.delete(key)
   }
 
   server = createServer(async (req, rsp) => {
-    await runWithContext(
-      {
-        appName: 'base-app-recommender',
-        postId: 't3_123',
-        userId: 't2_123',
-        username: 'username',
-      } as unknown as Context,
-      () => onReq(req, rsp),
-    )
+    await onReq(req, rsp)
   })
   await new Promise<void>(resolve => {
     server.listen(0, '127.0.0.1', () => resolve())
@@ -45,8 +27,7 @@ before(async () => {
 })
 
 after(async () => {
-  redis.get = redisGet
-  redis.incrBy = redisIncrBy
+  redis.del = redisDel
   if (!server.listening) return
   await new Promise<void>((resolve, reject) => {
     server.close(err => (err ? reject(err) : resolve()))
@@ -55,32 +36,24 @@ after(async () => {
 
 beforeEach(() => redisValues.clear())
 
-test('get counter', async () => {
-  const rsp = await fetch(`${serverURL}/${Endpoint.GetCounter}`)
-  assert.equal(rsp.status, 200)
-  assert.equal(rsp.headers.get('Content-Type'), 'application/json')
-  assert.deepEqual<GetCounterRsp>(await rsp.json(), {count: 0})
-})
+test('app install does not create an automatic reply', async () => {
+  const originalSubmitComment = reddit.submitComment
+  let submitted = false
+  reddit.submitComment = async () => {
+    submitted = true
+    throw new Error('unexpected comment submission')
+  }
 
-test('inc', async () => {
-  const req: IncCounterReq = {amount: 1}
-  const rsp = await fetch(`${serverURL}/${Endpoint.IncCounter}`, {
-    body: JSON.stringify(req),
-    headers: {'Content-Type': 'application/json'},
-    method: 'POST',
-  })
-  assert.equal(rsp.status, 200)
-  assert.equal(rsp.headers.get('Content-Type'), 'application/json')
-  assert.deepEqual<IncCounterRsp>(await rsp.json(), {count: 1})
-})
-
-test('wrong method', async () => {
-  const rsp = await fetch(`${serverURL}/${Endpoint.IncCounter}`)
-  assert.equal(rsp.status, 404)
-  assert.deepEqual<ErrorRsp>(await rsp.json(), {
-    error: 'not found',
-    status: 404,
-  })
+  try {
+    const rsp = await fetch(`${serverURL}/${Endpoint.OnAppInstall}`, {
+      method: 'POST',
+    })
+    assert.equal(rsp.status, 200)
+    assert.deepEqual(await rsp.json(), {})
+    assert.equal(submitted, false)
+  } finally {
+    reddit.submitComment = originalSubmitComment
+  }
 })
 
 test('404', async () => {
@@ -90,4 +63,55 @@ test('404', async () => {
     error: 'not found',
     status: 404,
   })
+})
+
+test('post deletion clears only the matching idempotency key', async () => {
+  const key = 'recommendation:post:t3_deleted'
+  redisValues.add(key)
+  const rsp = await fetch(`${serverURL}/${Endpoint.OnPostDelete}`, {
+    body: JSON.stringify({type: 'PostDelete', postId: 't3_deleted'}),
+    headers: {'Content-Type': 'application/json'},
+    method: 'POST',
+  })
+  assert.equal(rsp.status, 200)
+  assert.deepEqual(await rsp.json(), {})
+  assert.equal(redisValues.has(key), false)
+})
+
+test('rejects malformed post-delete events without exposing details', async () => {
+  const originalError = console.error
+  console.error = () => undefined
+  try {
+    const rsp = await fetch(`${serverURL}/${Endpoint.OnPostDelete}`, {
+      body: JSON.stringify({type: 'PostDelete', postId: 'not-a-post'}),
+      headers: {'Content-Type': 'application/json'},
+      method: 'POST',
+    })
+    assert.equal(rsp.status, 500)
+    assert.deepEqual<ErrorRsp>(await rsp.json(), {
+      error: 'server error',
+      status: 500,
+    })
+  } finally {
+    console.error = originalError
+  }
+})
+
+test('rejects malformed post-create events without exposing error details', async () => {
+  const originalError = console.error
+  console.error = () => undefined
+  try {
+    const rsp = await fetch(`${serverURL}/${Endpoint.OnPostCreate}`, {
+      body: JSON.stringify({type: 'PostCreate', post: {id: 't3_example'}}),
+      headers: {'Content-Type': 'application/json'},
+      method: 'POST',
+    })
+    assert.equal(rsp.status, 500)
+    assert.deepEqual<ErrorRsp>(await rsp.json(), {
+      error: 'server error',
+      status: 500,
+    })
+  } finally {
+    console.error = originalError
+  }
 })
