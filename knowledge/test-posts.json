@@ -2,103 +2,255 @@
   "posts": [
     {
       "id": "test-01",
-      "text": "Looking for an app to book dog boarding services near me.",
-      "category": "match"
+      "title": "Need help caring for my dog while I'm away",
+      "body": "We're traveling for a week next month and our older dog can't stay home alone. Does anyone know a good service to arrange someone to care for him?",
+      "text": "Need help caring for my dog while I'm away. We're traveling for a week next month and our older dog can't stay home alone. Does anyone know a good service to arrange someone to care for him?",
+      "category": "match",
+      "expect_app": "mungo",
+      "expectedAppId": "mungo"
     },
     {
       "id": "test-02",
-      "text": "Is there an app where I can find a pet sitter and select dates?",
-      "category": "match"
+      "title": "Looking for a pet-sitting app for a long weekend",
+      "body": "I'd like to compare nearby sitters and book someone for my cat. What would you recommend?",
+      "text": "Looking for a pet-sitting app for a long weekend. I'd like to compare nearby sitters and book someone for my cat. What would you recommend?",
+      "category": "match",
+      "expect_app": "mungo",
+      "expectedAppId": "mungo"
     },
     {
       "id": "test-03",
-      "text": "Need an app to book dog walking services with time slots.",
-      "category": "match"
+      "title": "Any tool for finding a regular dog walker?",
+      "body": "My work schedule changed and I need to arrange walks three afternoons a week. I want to see available providers and times.",
+      "text": "Any tool for finding a regular dog walker? My work schedule changed and I need to arrange walks three afternoons a week. I want to see available providers and times.",
+      "category": "match",
+      "expect_app": "mungo",
+      "expectedAppId": "mungo"
     },
     {
       "id": "test-04",
-      "text": "Any app for booking pet grooming appointments?",
-      "category": "match"
+      "title": "Which app lets me book grooming?",
+      "body": "I'm trying to find a groomer nearby and schedule a wash and trim for my terrier.",
+      "text": "Which app lets me book grooming? I'm trying to find a groomer nearby and schedule a wash and trim for my terrier.",
+      "category": "match",
+      "expect_app": "mungo",
+      "expectedAppId": "mungo"
     },
     {
       "id": "test-05",
-      "text": "Looking for an app to find pet care services and compare options.",
-      "category": "match"
+      "title": "Recommendations for when I'm out of town",
+      "body": "We have two cats and will be away for several days; I'm hoping to find a trusted service to handle their daily needs. Any suggestions?",
+      "text": "Recommendations for when I'm out of town. We have two cats and will be away for several days; I'm hoping to find a trusted service to handle their daily needs. Any suggestions?",
+      "category": "match",
+      "expect_app": "mungo",
+      "expectedAppId": "mungo"
     },
     {
       "id": "test-06",
-      "text": "Is there an app to manage my pets' profiles and vaccination details?",
-      "category": "match"
+      "title": "Need a place to keep my pet records",
+      "body": "I want to manage my dog's profile and vaccination details alongside care bookings. Any app suggestions?",
+      "text": "Need a place to keep my pet records. I want to manage my dog's profile and vaccination details alongside care bookings. Any app suggestions?",
+      "category": "match",
+      "expect_app": "mungo",
+      "expectedAppId": "mungo"
     },
     {
       "id": "test-07",
-      "text": "I need an app to search for rental apartments and view property details.",
-      "category": "match"
+      "title": "App to search for a flat in Hyderabad",
+      "body": "I need filters for rent and furnishing, and ideally a way to schedule a visit with the owner. Which app should I try?",
+      "text": "App to search for a flat in Hyderabad. I need filters for rent and furnishing, and ideally a way to schedule a visit with the owner. Which app should I try?",
+      "category": "match",
+      "expect_app": "rentit",
+      "expectedAppId": "rentit"
     },
     {
       "id": "test-08",
-      "text": "Looking for an app to post my apartment for rent with photos and pricing.",
-      "category": "match"
+      "title": "Need a place near campus",
+      "body": "I'm starting college in Chennai this summer and need somewhere to stay. Which service would you recommend for comparing options and arranging a visit?",
+      "text": "Need a place near campus. I'm starting college in Chennai this summer and need somewhere to stay. Which service would you recommend for comparing options and arranging a visit?",
+      "category": "match",
+      "expect_app": "rentit",
+      "expectedAppId": "rentit"
     },
     {
       "id": "test-09",
-      "text": "Is there an app where property owners can manage listings and enquiries?",
-      "category": "match"
+      "title": "Is there an app for listing my rental?",
+      "body": "I own a two-bedroom flat and want to post photos, receive enquiries, and arrange visits with interested tenants.",
+      "text": "Is there an app for listing my rental? I own a two-bedroom flat and want to post photos, receive enquiries, and arrange visits with interested tenants.",
+      "category": "match",
+      "expect_app": "rentit",
+      "expectedAppId": "rentit"
     },
     {
       "id": "test-10",
-      "text": "Need an app to save properties and contact property owners.",
-      "category": "match"
+      "title": "Looking for PG accommodation",
+      "body": "I'd like to compare options by location and amenities, save a few, then schedule visits. Any recommendations for an app?",
+      "text": "Looking for PG accommodation. I'd like to compare options by location and amenities, save a few, then schedule visits. Any recommendations for an app?",
+      "category": "match",
+      "expect_app": "rentit",
+      "expectedAppId": "rentit"
     },
     {
       "id": "test-11",
-      "text": "What is the best recipe for homemade pizza?",
-      "category": "off_topic"
+      "title": "Finding somewhere to move my studio",
+      "body": "My current workspace is closing soon. Is there a service people recommend for finding available spaces and contacting the people offering them?",
+      "text": "Finding somewhere to move my studio. My current workspace is closing soon. Is there a service people recommend for finding available spaces and contacting the people offering them?",
+      "category": "match",
+      "expect_app": "rentit",
+      "expectedAppId": "rentit"
     },
     {
       "id": "test-12",
-      "text": "Can someone suggest good movies to watch this weekend?",
-      "category": "off_topic"
+      "title": "Which app can help me manage rental enquiries?",
+      "body": "I have a couple of properties and want to track listings and respond to prospective tenants in one place.",
+      "text": "Which app can help me manage rental enquiries? I have a couple of properties and want to track listings and respond to prospective tenants in one place.",
+      "category": "match",
+      "expect_app": "rentit",
+      "expectedAppId": "rentit"
     },
     {
       "id": "test-13",
-      "text": "How do I learn Python programming?",
-      "category": "off_topic"
+      "title": "What should I cook with chickpeas?",
+      "body": "I have tomatoes, spinach, and a can of chickpeas. Looking for an easy dinner idea.",
+      "text": "What should I cook with chickpeas? I have tomatoes, spinach, and a can of chickpeas. Looking for an easy dinner idea.",
+      "category": "off_topic",
+      "expect_app": null
     },
     {
       "id": "test-14",
-      "text": "Which phone has the best camera?",
-      "category": "off_topic"
+      "title": "Beginner telescope recommendations",
+      "body": "I'd like to see the moon and planets from my backyard. What should I look for under $300?",
+      "text": "Beginner telescope recommendations. I'd like to see the moon and planets from my backyard. What should I look for under $300?",
+      "category": "off_topic",
+      "expect_app": null
     },
     {
       "id": "test-15",
-      "text": "I want to adopt a dog. What should I consider before adopting?",
-      "category": "near_miss"
+      "title": "How do I get started with sourdough?",
+      "body": "My starter keeps smelling odd and my loaves are dense. Any basic troubleshooting tips?",
+      "text": "How do I get started with sourdough? My starter keeps smelling odd and my loaves are dense. Any basic troubleshooting tips?",
+      "category": "off_topic",
+      "expect_app": null
     },
     {
       "id": "test-16",
-      "text": "What are some tips for training a puppy at home?",
-      "category": "near_miss"
+      "title": "Best way to learn conversational Spanish?",
+      "body": "I can study about twenty minutes a day. What routine has worked for people?",
+      "text": "Best way to learn conversational Spanish? I can study about twenty minutes a day. What routine has worked for people?",
+      "category": "off_topic",
+      "expect_app": null
     },
     {
       "id": "test-17",
-      "text": "How can I decorate my new rental apartment?",
-      "category": "near_miss"
+      "title": "Help choosing a commuter bicycle",
+      "body": "My ride is about 8 km each way with a few hills. Should I get a hybrid or a road bike?",
+      "text": "Help choosing a commuter bicycle. My ride is about 8 km each way with a few hills. Should I get a hybrid or a road bike?",
+      "category": "off_topic",
+      "expect_app": null
     },
     {
       "id": "test-18",
-      "text": "My dog is not eating properly. What should I do?",
-      "category": "not_request"
+      "title": "What are some good weekend hikes near Pune?",
+      "body": "Looking for an easy trail with shade and a place to get lunch afterward.",
+      "text": "What are some good weekend hikes near Pune? Looking for an easy trail with shade and a place to get lunch afterward.",
+      "category": "off_topic",
+      "expect_app": null
     },
     {
       "id": "test-19",
-      "text": "I recently rented an apartment and moved in yesterday.",
-      "category": "not_request"
+      "title": "My dog has been scratching a lot",
+      "body": "Could this be seasonal allergies, and what should I check before calling the vet?",
+      "text": "My dog has been scratching a lot. Could this be seasonal allergies, and what should I check before calling the vet?",
+      "category": "near_miss",
+      "expect_app": null
     },
     {
       "id": "test-20",
-      "text": "I already booked a pet grooming appointment for tomorrow.",
-      "category": "not_request"
+      "title": "Advice for introducing a new kitten",
+      "body": "We brought one home yesterday. How can I help it settle in with our older cat?",
+      "text": "Advice for introducing a new kitten. We brought one home yesterday. How can I help it settle in with our older cat?",
+      "category": "near_miss",
+      "expect_app": null
+    },
+    {
+      "id": "test-21",
+      "title": "How can I keep my dog active indoors?",
+      "body": "It's been raining all week. What games or exercises can we do at home?",
+      "text": "How can I keep my dog active indoors? It's been raining all week. What games or exercises can we do at home?",
+      "category": "near_miss",
+      "expect_app": null
+    },
+    {
+      "id": "test-22",
+      "title": "Tips for dealing with a difficult landlord",
+      "body": "The kitchen tap has leaked for days and I'm not sure how to raise it without making things worse. What should I do?",
+      "text": "Tips for dealing with a difficult landlord. The kitchen tap has leaked for days and I'm not sure how to raise it without making things worse. What should I do?",
+      "category": "near_miss",
+      "expect_app": null
+    },
+    {
+      "id": "test-23",
+      "title": "How much rent can I afford?",
+      "body": "My take-home pay is around ₹60,000 a month. What percentage is sensible to spend on housing?",
+      "text": "How much rent can I afford? My take-home pay is around ₹60,000 a month. What percentage is sensible to spend on housing?",
+      "category": "near_miss",
+      "expect_app": null
+    },
+    {
+      "id": "test-24",
+      "title": "What should I check before signing a lease?",
+      "body": "This is my first time renting. Are there clauses or fees people often miss?",
+      "text": "What should I check before signing a lease? This is my first time renting. Are there clauses or fees people often miss?",
+      "category": "near_miss",
+      "expect_app": null
+    },
+    {
+      "id": "test-25",
+      "title": "Our dog stayed with a sitter last weekend",
+      "body": "She came home happy and tired, and we already have another visit arranged for next month.",
+      "text": "Our dog stayed with a sitter last weekend. She came home happy and tired, and we already have another visit arranged for next month.",
+      "category": "not_request",
+      "expect_app": null
+    },
+    {
+      "id": "test-26",
+      "title": "We moved into our new apartment yesterday",
+      "body": "The commute is shorter than our old place and the neighborhood seems nice so far.",
+      "text": "We moved into our new apartment yesterday. The commute is shorter than our old place and the neighborhood seems nice so far.",
+      "category": "not_request",
+      "expect_app": null
+    },
+    {
+      "id": "test-27",
+      "title": "Grooming appointment booked",
+      "body": "I found a local groomer and booked my spaniel for Saturday morning.",
+      "text": "Grooming appointment booked. I found a local groomer and booked my spaniel for Saturday morning.",
+      "category": "not_request",
+      "expect_app": null
+    },
+    {
+      "id": "test-28",
+      "title": "Lease signed",
+      "body": "I signed the agreement for a studio near work today; move-in is next month.",
+      "text": "Lease signed. I signed the agreement for a studio near work today; move-in is next month.",
+      "category": "not_request",
+      "expect_app": null
+    },
+    {
+      "id": "test-29",
+      "title": "My cat's checkup went well",
+      "body": "The vet says she is healthy, and her vaccinations are up to date.",
+      "text": "My cat's checkup went well. The vet says she is healthy, and her vaccinations are up to date.",
+      "category": "not_request",
+      "expect_app": null
+    },
+    {
+      "id": "test-30",
+      "title": "The tenants renewed for another year",
+      "body": "We finished the paperwork yesterday and won't need to show the flat again this season.",
+      "text": "The tenants renewed for another year. We finished the paperwork yesterday and won't need to show the flat again this season.",
+      "category": "not_request",
+      "expect_app": null
     }
   ]
 }
