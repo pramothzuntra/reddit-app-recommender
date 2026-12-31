@@ -5,6 +5,7 @@ import type {PartialJsonValue, TriggerResponse} from '@devvit/web/shared'
 import {Endpoint, EndpointMethod, type ErrorRsp} from '../shared/api.ts'
 import {RecommendationError, recommendForPost} from './recommendation.ts'
 import {reserveDailyReplySlot} from './reply-cap.ts'
+import {recommendationsAreEnabled, useConfiguredBotName} from './settings.ts'
 
 type AnyRsp = TriggerResponse | ErrorRsp
 
@@ -124,7 +125,9 @@ async function routePostCreate(
     },
     {
       isEnabled: async () =>
-        (await settings.get<boolean>('recommendationsEnabled')) === true,
+        recommendationsAreEnabled(
+          await settings.get<unknown>('recommendationsEnabled'),
+        ),
       getSecret: () => settings.get<string>('backendSharedSecret'),
       claim: async (postId, expiresAt) =>
         (await redis.set(`recommendation:handled:${postId}`, 'processing', {
@@ -134,8 +137,8 @@ async function routePostCreate(
       release: async postId => {
         await redis.del(`recommendation:handled:${postId}`)
       },
-      getReplyCap: async () =>
-        (await settings.get<number>('dailyReplyCap')) ?? 20,
+      getReplyCap: async () => settings.get<unknown>('dailyCap'),
+      getBotName: () => settings.get<unknown>('botName'),
       reserveReplySlot: cap => reserveDailyReplySlot(redis, cap),
       complete: async (postId, outcome, expiresAt) => {
         await redis.set(`recommendation:handled:${postId}`, outcome, {
@@ -143,8 +146,12 @@ async function routePostCreate(
         })
       },
       fetch,
-      reply: async (postId, text) => {
-        await reddit.submitComment({id: postId, text, runAs: 'APP'})
+      reply: async (postId, text, botName) => {
+        await reddit.submitComment({
+          id: postId,
+          text: useConfiguredBotName(text, botName),
+          runAs: 'APP',
+        })
       },
     },
   )

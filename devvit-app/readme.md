@@ -20,6 +20,14 @@ Enter the existing backend secret only at the CLI prompt. Do not commit it or
 put it in `devvit.json`. Keep the subreddit `recommendationsEnabled` setting
 off until app/domain approvals and moderator authorization are confirmed.
 
+Subreddit moderators can manage `recommendationsEnabled` and `dailyCap` in
+the app's installation settings. Recommendations default to off. The cap
+defaults to 20 replies per rolling 24 hours and accepts whole numbers from 1
+to 100; invalid values fall back to 20. These controls use Devvit's
+moderator-only settings UI, and the app exposes no HTTP endpoint for changing
+them. The global `botName` defaults to the Devvit app account slug
+`base-app-recommender`; reply attribution uses this validated setting.
+
 `devvit.json` requests HTTP access to the exact production backend hostname.
 Reddit must approve this domain request before the Devvit app can make the
 production call. The backend host and route are fixed in server code.

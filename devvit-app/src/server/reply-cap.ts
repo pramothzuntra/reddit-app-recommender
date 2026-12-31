@@ -1,6 +1,7 @@
 const MAX_CONFIGURED_REPLY_CAP = 100
 const SLOT_COUNT = MAX_CONFIGURED_REPLY_CAP
 const SLOT_TTL_MS = 24 * 60 * 60 * 1000
+export const DEFAULT_DAILY_CAP = 20
 
 export type ReplyCapStore = {
   mGet: (keys: string[]) => Promise<(string | null | undefined)[]>
@@ -12,9 +13,16 @@ export type ReplyCapStore = {
 }
 
 export function normalizeReplyCap(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 20
-  if (!Number.isInteger(value) || value < 1) return 20
-  return Math.min(value, MAX_CONFIGURED_REPLY_CAP)
+  if (typeof value !== 'number' || !Number.isFinite(value))
+    return DEFAULT_DAILY_CAP
+  if (
+    !Number.isInteger(value) ||
+    value < 1 ||
+    value > MAX_CONFIGURED_REPLY_CAP
+  ) {
+    return DEFAULT_DAILY_CAP
+  }
+  return value
 }
 
 /**

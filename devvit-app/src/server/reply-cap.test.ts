@@ -1,13 +1,22 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {normalizeReplyCap, reserveDailyReplySlot} from './reply-cap.ts'
+import {
+  DEFAULT_DAILY_CAP,
+  normalizeReplyCap,
+  reserveDailyReplySlot,
+} from './reply-cap.ts'
 
 test('uses the safe default and bounds configurable caps', () => {
-  assert.equal(normalizeReplyCap(undefined), 20)
-  assert.equal(normalizeReplyCap(0), 20)
-  assert.equal(normalizeReplyCap(2.5), 20)
+  assert.equal(DEFAULT_DAILY_CAP, 20)
+  assert.equal(normalizeReplyCap(undefined), DEFAULT_DAILY_CAP)
+  assert.equal(normalizeReplyCap(0), DEFAULT_DAILY_CAP)
+  assert.equal(normalizeReplyCap(-1), DEFAULT_DAILY_CAP)
+  assert.equal(normalizeReplyCap(2.5), DEFAULT_DAILY_CAP)
+  assert.equal(normalizeReplyCap(101), DEFAULT_DAILY_CAP)
+  assert.equal(normalizeReplyCap('20'), DEFAULT_DAILY_CAP)
+  assert.equal(normalizeReplyCap(1), 1)
   assert.equal(normalizeReplyCap(8), 8)
-  assert.equal(normalizeReplyCap(500), 100)
+  assert.equal(normalizeReplyCap(100), 100)
 })
 
 test('never reserves more than the cap under concurrent requests', async () => {

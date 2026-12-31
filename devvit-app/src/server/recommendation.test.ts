@@ -6,6 +6,7 @@ import {
   type RecommendationPost,
   recommendForPost,
 } from './recommendation.ts'
+import {DEFAULT_BOT_NAME} from './settings.ts'
 
 const samplePost: RecommendationPost = {
   id: 't3_example',
@@ -35,6 +36,7 @@ function createDependencies(
       calls.released.push(postId)
     },
     getReplyCap: async () => 20,
+    getBotName: async () => DEFAULT_BOT_NAME,
     reserveReplySlot: async cap => {
       calls.capReservations.push(cap)
       return true

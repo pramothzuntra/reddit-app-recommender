@@ -76,6 +76,19 @@ test('404', async () => {
   })
 })
 
+test('does not expose a settings mutation endpoint to ordinary requests', async () => {
+  const rsp = await fetch(`${serverURL}/internal/settings`, {
+    body: JSON.stringify({recommendationsEnabled: true, dailyCap: 100}),
+    headers: {'Content-Type': 'application/json'},
+    method: 'POST',
+  })
+  assert.equal(rsp.status, 404)
+  assert.deepEqual<ErrorRsp>(await rsp.json(), {
+    error: 'not found',
+    status: 404,
+  })
+})
+
 test('post deletion clears only the matching idempotency key', async () => {
   const key = 'recommendation:handled:t3_deleted'
   redisValues.add(key)

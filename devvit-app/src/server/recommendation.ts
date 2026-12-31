@@ -1,3 +1,5 @@
+import {normalizeReplyCap} from './reply-cap.ts'
+
 const BACKEND_URL =
   'https://reddit-app-recommender-backend.vercel.app/api/recommend'
 const REQUEST_TIMEOUT_MS = 25_000
@@ -45,14 +47,19 @@ export type RecommendationDependencies = {
   claim: (postId: string, expiresAt: Date) => Promise<boolean>
   release: (postId: string) => Promise<void>
   reserveReplySlot: (cap: number) => Promise<boolean>
-  getReplyCap: () => Promise<number>
+  getReplyCap: () => Promise<unknown>
+  getBotName: () => Promise<unknown>
   complete: (
     postId: string,
     outcome: 'no_match' | 'reply_cap_reached' | 'replied',
     expiresAt: Date,
   ) => Promise<void>
   fetch: typeof fetch
-  reply: (postId: `t3_${string}`, text: string) => Promise<void>
+  reply: (
+    postId: `t3_${string}`,
+    text: string,
+    botName: unknown,
+  ) => Promise<void>
 }
 
 function parseDecision(value: unknown): RecommendationDecision | undefined {
@@ -161,18 +168,16 @@ export async function recommendForPost(
   }
 
   try {
-    await dependencies.reply(postId, decision.reply)
+    await dependencies.reply(
+      postId,
+      decision.reply,
+      await dependencies.getBotName(),
+    )
   } catch {
     throw new RecommendationError('reddit_reply_failed')
   }
   await dependencies.complete(postId, 'replied', expiresAt)
   return 'replied'
-}
-
-function normalizeReplyCap(value: number): number {
-  if (!Number.isFinite(value) || !Number.isInteger(value) || value < 1)
-    return 20
-  return Math.min(value, 100)
 }
 
 function isRedditPostId(value: string): value is `t3_${string}` {

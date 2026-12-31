@@ -24,6 +24,12 @@
         "label": "Backend shared secret",
         "helpText": "Production BACKEND_SHARED_SECRET for the recommendation backend. Set with the Devvit CLI; never place the value in this file.",
         "isSecret": true
+      },
+      "botName": {
+        "type": "string",
+        "label": "Bot account name",
+        "helpText": "Devvit app account slug. Keep this aligned with the app name configured above.",
+        "defaultValue": "base-app-recommender"
       }
     },
     "subreddit": {
@@ -33,10 +39,10 @@
         "helpText": "Off by default. Enable only after the backend domain and app are approved and moderators authorize automated replies.",
         "defaultValue": false
       },
-      "dailyReplyCap": {
+      "dailyCap": {
         "type": "number",
         "label": "Daily recommendation reply cap",
-        "helpText": "Maximum replies in any rolling 24-hour period. Defaults to 20; values above 100 are limited to 100.",
+        "helpText": "Maximum replies in any rolling 24-hour period. Use a whole number from 1 to 100; invalid values use the default of 20.",
         "defaultValue": 20
       }
     }
