@@ -5,15 +5,13 @@
     "entrypoints": {
       "default": {
         "entry": "splash.html"
-      },
-      "game": {
-        "entry": "game.html"
       }
     }
   },
   "server": {},
   "permissions": {
     "redis": true,
+    "reddit": true,
     "http": {
       "enable": true,
       "domains": ["reddit-app-recommender-backend.vercel.app"]
@@ -37,20 +35,10 @@
       }
     }
   },
-  "menu": {
-    "items": [
-      {
-        "label": "[base-app-recommender] New Post",
-        "description": "Create a new base-app-recommender post.",
-        "forUserType": "moderator",
-        "location": "subreddit",
-        "endpoint": "/internal/on/menu/new-post"
-      }
-    ]
-  },
   "triggers": {
     "onAppInstall": "/internal/on/app/install",
-    "onPostCreate": "/internal/on/post/create"
+    "onPostCreate": "/internal/on/post/create",
+    "onPostDelete": "/internal/on/post/delete"
   },
   "scripts": {
     "dev": "npm run watch"

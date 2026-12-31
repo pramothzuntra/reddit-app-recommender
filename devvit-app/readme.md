@@ -1,10 +1,14 @@
 # Base App Recommender - Devvit integration
 
 This Devvit Web app listens for Reddit's `onPostCreate` event and forwards post
-title/body to the existing production recommendation backend. It creates a
-comment only when the backend returns a validated match. No Reddit replies are
-sent by the local unit tests. Automatic recommendations are disabled by
-default by the `recommendationsEnabled` subreddit setting.
+title/body to the recommendation backend. It waits for Reddit's platform safety
+verification before considering a post. It creates a comment only when the
+backend returns a validated match. The `onPostDelete` handler removes that
+post's Redis idempotency key. Automatic recommendations are disabled by default
+by the `recommendationsEnabled` subreddit setting.
+
+The default post view is informational. The starter game, counter API, and
+custom-post menu action have been removed.
 
 ## Configuration
 
@@ -24,7 +28,8 @@ production call. The backend host and route are fixed in server code.
 
 - `npm test` checks types, lint, unit tests, and both bundles.
 - `npm run test:unit` includes mocked request, response, failure, and duplicate
-  delivery tests. It does not contact Reddit or production.
+  delivery and post-deletion cleanup tests. It does not contact Reddit or
+  production.
 - `npm run playtest` and `npm run publish` are intentionally not part of local
   verification; do not run them without authorization to install/test or publish
   the trigger that can post public comments.

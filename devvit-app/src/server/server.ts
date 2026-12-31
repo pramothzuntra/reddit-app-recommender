@@ -1,28 +1,11 @@
 import {once} from 'node:events'
 import type {IncomingMessage, ServerResponse} from 'node:http'
-import {context, reddit, redis, settings} from '@devvit/web/server'
-import type {
-  PartialJsonValue,
-  TriggerResponse,
-  UiResponse,
-} from '@devvit/web/shared'
-import {
-  Endpoint,
-  EndpointMethod,
-  type ErrorRsp,
-  type GetCounterRsp,
-  type IncCounterReq,
-  type IncCounterRsp,
-} from '../shared/api.ts'
-import {dbGetCounter, dbIncCounter} from './db.ts'
+import {reddit, redis, settings} from '@devvit/web/server'
+import type {PartialJsonValue, TriggerResponse} from '@devvit/web/shared'
+import {Endpoint, EndpointMethod, type ErrorRsp} from '../shared/api.ts'
 import {RecommendationError, recommendForPost} from './recommendation.ts'
 
-type AnyRsp =
-  | GetCounterRsp
-  | IncCounterRsp
-  | UiResponse
-  | TriggerResponse
-  | ErrorRsp
+type AnyRsp = TriggerResponse | ErrorRsp
 
 export async function onReq(
   reqMsg: IncomingMessage,
@@ -50,20 +33,14 @@ async function route(
     rsp = {error: 'not found', status: 404}
   } else {
     switch (endpoint) {
-      case Endpoint.GetCounter:
-        rsp = await routeGetCounter()
-        break
-      case Endpoint.IncCounter:
-        rsp = await routeInc(reqMsg)
-        break
-      case Endpoint.OnMenuNewPost:
-        rsp = await routeMenuNewPost()
-        break
       case Endpoint.OnAppInstall:
         rsp = await routeAppInstall()
         break
       case Endpoint.OnPostCreate:
         rsp = await routePostCreate(reqMsg)
+        break
+      case Endpoint.OnPostDelete:
+        rsp = await routePostDelete(reqMsg)
         break
       default:
         endpoint satisfies never
@@ -75,28 +52,25 @@ async function route(
   writeJson<PartialJsonValue>('status' in rsp ? rsp.status : 200, rsp, rspMsg)
 }
 
-async function routeGetCounter(): Promise<GetCounterRsp> {
-  const t3 = context.postId
-  if (!t3) throw Error('no t3')
-  return {count: await dbGetCounter(t3)}
-}
-
-async function routeInc(reqMsg: IncomingMessage): Promise<IncCounterRsp> {
-  const t3 = context.postId
-  if (!t3) throw Error('no t3')
-  const req = await readJson<IncCounterReq>(reqMsg)
-  return {count: await dbIncCounter(t3, req.amount)}
-}
-
-async function routeMenuNewPost(): Promise<UiResponse> {
-  const post = await reddit.submitCustomPost({title: context.appSlug})
-  return {
-    showToast: {text: `Post ${post.id} created.`, appearance: 'success'},
-    navigateTo: post.url,
-  }
-}
-
 async function routeAppInstall(): Promise<TriggerResponse> {
+  return {}
+}
+
+async function routePostDelete(
+  reqMsg: IncomingMessage,
+): Promise<TriggerResponse> {
+  const event = await readJson<unknown>(reqMsg)
+  if (
+    !isRecord(event) ||
+    event.type !== 'PostDelete' ||
+    typeof event.postId !== 'string' ||
+    !event.postId.startsWith('t3_') ||
+    event.postId.length <= 3 ||
+    event.postId.length > 40
+  ) {
+    throw new RecommendationError('invalid_event')
+  }
+  await redis.del(`recommendation:post:${event.postId}`)
   return {}
 }
 
