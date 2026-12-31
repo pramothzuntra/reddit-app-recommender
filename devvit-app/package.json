@@ -13,6 +13,7 @@
     "lint": "biome check --error-on-warnings",
     "playtest": "devvit playtest",
     "test": "npm run test:types && npm run lint && npm run test:unit && npm run build",
+    "eval:local": "node --experimental-strip-types scripts/eval-local.ts",
     "test:types": "tsc --build",
     "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test src/**/*.test.ts",
     "publish": "npm run clean && npm run build && devvit publish",
