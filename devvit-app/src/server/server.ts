@@ -4,6 +4,7 @@ import {reddit, redis, settings} from '@devvit/web/server'
 import type {PartialJsonValue, TriggerResponse} from '@devvit/web/shared'
 import {Endpoint, EndpointMethod, type ErrorRsp} from '../shared/api.ts'
 import {RecommendationError, recommendForPost} from './recommendation.ts'
+import {reserveDailyReplySlot} from './reply-cap.ts'
 
 type AnyRsp = TriggerResponse | ErrorRsp
 
@@ -70,7 +71,7 @@ async function routePostDelete(
   ) {
     throw new RecommendationError('invalid_event')
   }
-  await redis.del(`recommendation:post:${event.postId}`)
+  await redis.del(`recommendation:handled:${event.postId}`)
   return {}
 }
 
@@ -100,6 +101,21 @@ async function routePostCreate(
     throw new RecommendationError('invalid_event')
   }
 
+  const author = event.author
+  if (isRecord(author) && author.accountType === 3) {
+    logOutcome('skipped_bot_owned')
+    return {}
+  }
+  if (
+    post.nsfw === true ||
+    post.deleted === true ||
+    post.spam === true ||
+    post.removed === true
+  ) {
+    logOutcome('skipped_ineligible_post')
+    return {}
+  }
+
   const outcome = await recommendForPost(
     {
       id: post.id,
@@ -111,12 +127,20 @@ async function routePostCreate(
         (await settings.get<boolean>('recommendationsEnabled')) === true,
       getSecret: () => settings.get<string>('backendSharedSecret'),
       claim: async (postId, expiresAt) =>
-        (await redis.set(`recommendation:post:${postId}`, 'processing', {
+        (await redis.set(`recommendation:handled:${postId}`, 'processing', {
           nx: true,
           expiration: expiresAt,
         })) === 'OK',
       release: async postId => {
-        await redis.del(`recommendation:post:${postId}`)
+        await redis.del(`recommendation:handled:${postId}`)
+      },
+      getReplyCap: async () =>
+        (await settings.get<number>('dailyReplyCap')) ?? 20,
+      reserveReplySlot: cap => reserveDailyReplySlot(redis, cap),
+      complete: async (postId, outcome, expiresAt) => {
+        await redis.set(`recommendation:handled:${postId}`, outcome, {
+          expiration: expiresAt,
+        })
       },
       fetch,
       reply: async (postId, text) => {
@@ -124,8 +148,12 @@ async function routePostCreate(
       },
     },
   )
-  console.info(JSON.stringify({event: 'recommendation_trigger', outcome}))
+  logOutcome(outcome)
   return {}
+}
+
+function logOutcome(outcome: string): void {
+  console.info(JSON.stringify({event: 'recommendation_trigger', outcome}))
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

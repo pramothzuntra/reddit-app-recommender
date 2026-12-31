@@ -20,13 +20,27 @@ function createDependencies(
     fetch: [] as Array<{url: string; init: RequestInit}>,
     replies: [] as Array<{postId: string; text: string}>,
     released: [] as string[],
+    claimExpirations: [] as Date[],
+    completed: [] as Array<{postId: string; outcome: string; expiresAt: Date}>,
+    capReservations: [] as number[],
   }
   const dependencies: RecommendationDependencies = {
     isEnabled: async () => true,
     getSecret: async () => 'test-shared-secret',
-    claim: async () => true,
+    claim: async (_postId, expiresAt) => {
+      calls.claimExpirations.push(expiresAt)
+      return true
+    },
     release: async postId => {
       calls.released.push(postId)
+    },
+    getReplyCap: async () => 20,
+    reserveReplySlot: async cap => {
+      calls.capReservations.push(cap)
+      return true
+    },
+    complete: async (postId, outcome, expiresAt) => {
+      calls.completed.push({postId, outcome, expiresAt})
     },
     fetch: async (input, init) => {
       calls.fetch.push({url: String(input), init: init ?? {}})
@@ -86,6 +100,30 @@ test('does not reply to a no-match decision', async () => {
   const {calls, dependencies} = createDependencies()
   assert.equal(await recommendForPost(samplePost, dependencies), 'no_match')
   assert.deepEqual(calls.replies, [])
+  assert.equal(calls.capReservations.length, 0)
+  assert.equal(calls.completed[0]?.outcome, 'no_match')
+})
+
+test('does not reply when the configured daily cap is reached', async () => {
+  const {calls, dependencies} = createDependencies({
+    fetch: async () =>
+      new Response(
+        JSON.stringify({match: true, appId: 'mungo', reply: 'Try Mungo.'}),
+        {status: 200},
+      ),
+    getReplyCap: async () => 7,
+    reserveReplySlot: async cap => {
+      calls.capReservations.push(cap)
+      return false
+    },
+  })
+  assert.equal(
+    await recommendForPost(samplePost, dependencies),
+    'reply_cap_reached',
+  )
+  assert.deepEqual(calls.replies, [])
+  assert.deepEqual(calls.capReservations, [7])
+  assert.equal(calls.completed[0]?.outcome, 'reply_cap_reached')
 })
 
 test('keeps automatic recommendations disabled until a moderator enables them', async () => {
@@ -102,6 +140,38 @@ test('suppresses duplicate trigger deliveries before another backend request', a
   assert.equal(await recommendForPost(samplePost, dependencies), 'duplicate')
   assert.equal(calls.fetch.length, 0)
   assert.deepEqual(calls.replies, [])
+})
+
+test('keeps the post claim for seven days and handles concurrent deliveries once', async () => {
+  const calls = {fetches: 0, claimed: false}
+  let claimExpiration: Date | undefined
+  const {dependencies} = createDependencies({
+    claim: async (_postId, expiresAt) => {
+      claimExpiration = expiresAt
+      if (calls.claimed) return false
+      calls.claimed = true
+      return true
+    },
+    fetch: async () => {
+      calls.fetches += 1
+      await Promise.resolve()
+      return new Response(
+        JSON.stringify({match: false, appId: null, reply: null}),
+        {status: 200},
+      )
+    },
+  })
+  const before = Date.now()
+  const results = await Promise.all([
+    recommendForPost(samplePost, dependencies),
+    recommendForPost(samplePost, dependencies),
+  ])
+  assert.deepEqual(results.sort(), ['duplicate', 'no_match'])
+  assert.equal(calls.fetches, 1)
+  const expiration = claimExpiration?.getTime()
+  assert.ok(expiration !== undefined)
+  assert.ok(expiration >= before + 7 * 24 * 60 * 60 * 1000)
+  assert.ok(expiration <= Date.now() + 7 * 24 * 60 * 60 * 1000)
 })
 
 test('does not contact the backend without the app-scoped shared secret', async () => {

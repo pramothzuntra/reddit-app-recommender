@@ -1,7 +1,7 @@
 const BACKEND_URL =
   'https://reddit-app-recommender-backend.vercel.app/api/recommend'
 const REQUEST_TIMEOUT_MS = 25_000
-const CLAIM_TTL_MS = 30 * 24 * 60 * 60 * 1000
+const CLAIM_TTL_MS = 7 * 24 * 60 * 60 * 1000
 const MAX_REPLY_LENGTH = 10_000
 
 export type RecommendationPost = {
@@ -13,6 +13,7 @@ export type RecommendationPost = {
 export type RecommendationOutcome =
   | 'disabled'
   | 'duplicate'
+  | 'reply_cap_reached'
   | 'no_match'
   | 'replied'
 
@@ -26,6 +27,7 @@ export type RecommendationFailure =
   | 'invalid_post'
   | 'backend_unavailable'
   | 'invalid_backend_response'
+  | 'reply_cap_unavailable'
   | 'reddit_reply_failed'
 
 export class RecommendationError extends Error {
@@ -42,6 +44,13 @@ export type RecommendationDependencies = {
   getSecret: () => Promise<string | undefined>
   claim: (postId: string, expiresAt: Date) => Promise<boolean>
   release: (postId: string) => Promise<void>
+  reserveReplySlot: (cap: number) => Promise<boolean>
+  getReplyCap: () => Promise<number>
+  complete: (
+    postId: string,
+    outcome: 'no_match' | 'reply_cap_reached' | 'replied',
+    expiresAt: Date,
+  ) => Promise<void>
   fetch: typeof fetch
   reply: (postId: `t3_${string}`, text: string) => Promise<void>
 }
@@ -84,10 +93,8 @@ export async function recommendForPost(
   const secret = await dependencies.getSecret()
   if (!secret) throw new RecommendationError('missing_backend_secret')
 
-  const claimed = await dependencies.claim(
-    postId,
-    new Date(Date.now() + CLAIM_TTL_MS),
-  )
+  const expiresAt = new Date(Date.now() + CLAIM_TTL_MS)
+  const claimed = await dependencies.claim(postId, expiresAt)
   if (!claimed) return 'duplicate'
 
   const controller = new AbortController()
@@ -134,14 +141,38 @@ export async function recommendForPost(
     await dependencies.release(postId)
     throw new RecommendationError('invalid_backend_response')
   }
-  if (!decision.match) return 'no_match'
+  if (!decision.match) {
+    await dependencies.complete(postId, 'no_match', expiresAt)
+    return 'no_match'
+  }
+
+  let hasReplySlot: boolean
+  try {
+    hasReplySlot = await dependencies.reserveReplySlot(
+      normalizeReplyCap(await dependencies.getReplyCap()),
+    )
+  } catch {
+    await dependencies.release(postId)
+    throw new RecommendationError('reply_cap_unavailable')
+  }
+  if (!hasReplySlot) {
+    await dependencies.complete(postId, 'reply_cap_reached', expiresAt)
+    return 'reply_cap_reached'
+  }
 
   try {
     await dependencies.reply(postId, decision.reply)
   } catch {
     throw new RecommendationError('reddit_reply_failed')
   }
+  await dependencies.complete(postId, 'replied', expiresAt)
   return 'replied'
+}
+
+function normalizeReplyCap(value: number): number {
+  if (!Number.isFinite(value) || !Number.isInteger(value) || value < 1)
+    return 20
+  return Math.min(value, 100)
 }
 
 function isRedditPostId(value: string): value is `t3_${string}` {

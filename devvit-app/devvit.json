@@ -32,6 +32,12 @@
         "label": "Enable automatic recommendations",
         "helpText": "Off by default. Enable only after the backend domain and app are approved and moderators authorize automated replies.",
         "defaultValue": false
+      },
+      "dailyReplyCap": {
+        "type": "number",
+        "label": "Daily recommendation reply cap",
+        "helpText": "Maximum replies in any rolling 24-hour period. Defaults to 20; values above 100 are limited to 100.",
+        "defaultValue": 20
       }
     }
   },
